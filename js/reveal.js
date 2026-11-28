@@ -25,19 +25,21 @@
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  // Where a block sits decides where it comes from
-  const direction = (el, sel, i) => {
+  // Where a block sits decides where it comes from (r = its measured box)
+  const direction = (el, sel, i, r) => {
     if (HEADINGS.has(sel)) return "down";
     if (PHOTOS.test(el.className)) return "zoom";
-    const r = el.getBoundingClientRect();
     const mid = (r.left + r.right) / 2 / window.innerWidth;
     if (r.width > window.innerWidth * 0.7) return i % 2 ? "up" : "zoom";      // full-width blocks
     if (mid < 0.42) return "left";
     if (mid > 0.58) return "right";
     return "up";
   };
+  // Small screens: shorter slides, so nothing travels far on a phone
+  const small = window.matchMedia("(max-width: 640px)").matches;
+  const k = small ? 0.5 : 1;
   const FROM = {
-    up: { y: 60 }, down: { y: -45 }, left: { x: -90 }, right: { x: 90 }, zoom: { scale: 0.88 },
+    up: { y: 60 * k }, down: { y: -45 * k }, left: { x: -90 * k }, right: { x: 90 * k }, zoom: { scale: small ? 0.94 : 0.88 },
   };
 
   // Blocks not yet set up, with their selector
@@ -55,35 +57,55 @@
   if (gsap && ST) {
     gsap.registerPlugin(ST);
 
-    const setup = () => {
-      let prev = null, delay = 0;
-      fresh().forEach(([el, sel], i) => {
-        const dir = direction(el, sel, i);
-        el.dataset.reveal = dir;
-        // blocks side by side come in one after another
-        const top = el.getBoundingClientRect().top;
-        delay = prev !== null && Math.abs(prev - top) < 40 ? Math.min(delay + 0.12, 0.48) : 0;
-        prev = top;
-        gsap.fromTo(el, { autoAlpha: 0, ...FROM[dir] }, {
-          autoAlpha: 1, x: 0, y: 0, scale: 1, duration: 1, delay, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" },
+    // Blocks are prepared a few at a time, top of the page first, so the browser can draw the
+    // page in between instead of waiting for all of them
+    const queue = [];
+    let working = false;
+    const work = () => {
+      if (working) return;
+      working = true;
+      const step = () => {
+        const chunk = queue.splice(0, 6);
+        // measure the chunk first, then animate: reading and writing in turn makes the browser
+        // re-lay out the page for each block, which is slow on phones
+        const measured = chunk.map(([el, sel]) => [el, sel, el.getBoundingClientRect()]);
+        measured.forEach(([el, sel, r], i) => {
+          const dir = direction(el, sel, i, r);
+          el.dataset.reveal = dir;
+          // blocks side by side come in one after another
+          const prev = measured[i - 1];
+          const delay = prev && Math.abs(prev[2].top - r.top) < 40 ? Math.min((parseFloat(prev[0].dataset.delay) || 0) + 0.12, 0.48) : 0;
+          el.dataset.delay = delay;
+          gsap.fromTo(el, { autoAlpha: 0, ...FROM[dir] }, {
+            autoAlpha: 1, x: 0, y: 0, scale: 1, duration: small ? 0.7 : 1, delay, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" },
+          });
         });
-      });
+        if (queue.length) setTimeout(step, 0); else working = false;
+      };
+      step();
+    };
+    const setup = () => {
+      fresh().forEach((item) => { item[0].dataset.reveal = "pending"; queue.push(item); });
+      work();
     };
     setup();
 
-    // Parallax: big photos drift a little slower than the page
-    const drift = (target, trigger, amount) => gsap.fromTo(target, { yPercent: -amount }, {
-      yPercent: amount, ease: "none", scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true },
-    });
-    document.querySelectorAll(".home-hero-photo img").forEach((img) => { img.style.scale = "1.15"; drift(img, img.parentElement, 6); });
-    document.querySelectorAll(".page-hero").forEach((hero) => {
-      gsap.fromTo(hero, { "--hero-shift": "0px" }, { "--hero-shift": "90px", ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
-    });
-    document.querySelectorAll(".prog-photo-main, .story-card img, .featured-story-img img").forEach((img) => {
-      img.style.scale = "1.12"; drift(img, img, 5);
-    });
+    // Parallax: big photos drift a little slower than the page (not on phones: it costs battery
+    // and the photos are small there)
+    if (!small) {
+      const drift = (target, trigger, amount) => gsap.fromTo(target, { yPercent: -amount }, {
+        yPercent: amount, ease: "none", scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true },
+      });
+      document.querySelectorAll(".home-hero-photo img").forEach((img) => { img.style.scale = "1.15"; drift(img, img.parentElement, 6); });
+      document.querySelectorAll(".page-hero").forEach((hero) => {
+        gsap.fromTo(hero, { "--hero-shift": "0px" }, { "--hero-shift": "90px", ease: "none",
+          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+      });
+      document.querySelectorAll(".prog-photo-main, .story-card img, .featured-story-img img").forEach((img) => {
+        img.style.scale = "1.12"; drift(img, img, 5);
+      });
+    }
 
     // Stories and photos the dashboard adds later, and programmes opened from the buttons
     // (only when content we animate is added; counters changing their number are ignored)
@@ -107,8 +129,8 @@
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
   }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
-  const scan = () => fresh().forEach(([el, sel], i) => {
-    el.dataset.reveal = direction(el, sel, i);
+  const scan = () => fresh().map(([el, sel]) => [el, sel, el.getBoundingClientRect()]).forEach(([el, sel, r], i) => {
+    el.dataset.reveal = direction(el, sel, i, r);
     el.classList.add("reveal");
     io.observe(el);
   });
