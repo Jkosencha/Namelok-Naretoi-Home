@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- motion-hero: lets js/motion/hero.js animate the headline without a flash first -->
+    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion-hero");</script>
     <link rel="icon" type="image/png" href="images/logo.png" />
     <link rel="apple-touch-icon" href="images/logo.png" />
 
@@ -20,7 +22,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet" />
 
     <!-- Styles & Fonts -->
-    <link rel="stylesheet" href="css/theme.css?v=18" />
+    <link rel="stylesheet" href="css/theme.css?v=19" />
+    <link rel="stylesheet" href="css/motion/motion.css?v=5" />
     <link rel="stylesheet" href="css/index.css?v=40" />
 
     <title>Namelok Naretoi Home </title>
@@ -30,7 +33,7 @@
 
     <!-- ── NAVBAR ── -->
     <div id="navbar"></div>
-    <script src="components/navbar.js?v=12"></script>
+    <script defer src="components/navbar.js?v=12"></script>
 
     <!-- ── HERO: headline with the impact numbers, beside a photo ── -->
     <section class="home-hero" id="home">
@@ -40,7 +43,7 @@
         <a href="donate.html" class="btn">Donate now</a>
       </div>
       <div class="home-hero-photo">
-        <img src="images/aboutUs.jpg" alt="Smiling girls supported by Namelok Naretoi Home" />
+        <img fetchpriority="high" src="images/aboutUs.jpg" alt="Smiling girls supported by Namelok Naretoi Home" />
       </div>
     </section>
 
@@ -134,7 +137,7 @@
       </div>
       <div class="stories-grid">
         <article class="story-card">
-          <img src="images/aboutUs3.jpg" alt="" />
+          <img loading="lazy" decoding="async" src="images/aboutUs3.jpg" alt="" />
           <div class="story-card-body">
             <span class="story-card-tag">Rescue</span>
             <h3>From Risk to Resilience</h3>
@@ -143,7 +146,7 @@
           </div>
         </article>
         <article class="story-card">
-          <img src="images/aboutUs.jpg" alt="" />
+          <img loading="lazy" decoding="async" src="images/aboutUs.jpg" alt="" />
           <div class="story-card-body">
             <span class="story-card-tag">Disability</span>
             <h3>Beyond the Diagnosis</h3>
@@ -152,7 +155,7 @@
           </div>
         </article>
         <article class="story-card">
-          <img src="images/aboutUs3.jpg" alt="" />
+          <img loading="lazy" decoding="async" src="images/aboutUs3.jpg" alt="" />
           <div class="story-card-body">
             <span class="story-card-tag">Education</span>
             <h3>Dreams Revived</h3>
@@ -174,7 +177,7 @@
       </div>
       <div class="help-grid">
         <article class="help-card">
-          <div class="help-img"><img src="images/web/sch1.jpg" alt="Children at school" /></div>
+          <div class="help-img"><img loading="lazy" decoding="async" src="images/web/sch1.jpg" alt="Children at school" /></div>
           <div class="help-body">
             <span class="help-tag">Education</span>
             <h3>Sponsor a Child's Schooling</h3>
@@ -183,7 +186,7 @@
           <a href="donate.html" class="help-plus" aria-label="Donate to sponsor a child's schooling">+</a>
         </article>
         <article class="help-card">
-          <div class="help-img"><img src="images/hsp1.jpg" alt="Child receiving medical care" /></div>
+          <div class="help-img"><img loading="lazy" decoding="async" src="images/hsp1.jpg" alt="Child receiving medical care" /></div>
           <div class="help-body">
             <span class="help-tag">Healthcare</span>
             <h3>Fund Medical Rehabilitation</h3>
@@ -192,7 +195,7 @@
           <a href="donate.html" class="help-plus" aria-label="Donate to fund medical rehabilitation">+</a>
         </article>
         <article class="help-card">
-          <div class="help-img"><img src="images/rescued1.jpeg" alt="Rescued girls at the home" /></div>
+          <div class="help-img"><img loading="lazy" decoding="async" src="images/rescued1.jpeg" alt="Rescued girls at the home" /></div>
           <div class="help-body">
             <span class="help-tag">Rescue</span>
             <h3>Protect a Rescued Girl</h3>
@@ -253,7 +256,7 @@
           <a href="contact.html?reason=volunteering" class="volunteer-btn">Become a Volunteer</a>
         </div>
         <div class="volunteer-media">
-          <img src="images/nam6.jpg" alt="A workshop with children at Namelok Naretoi Home" />
+          <img loading="lazy" decoding="async" src="images/nam6.jpg" alt="A workshop with children at Namelok Naretoi Home" />
           <div class="volunteer-badge">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
             Narok, Kenya
@@ -324,21 +327,21 @@
         </button>
         <ul class="s3d-track">
           <li class="s3d-card" data-index="0">
-            <img src="images/web/thumbs/namelokBG2.jpg" alt="Girls celebrating their new pads" />
+            <img loading="lazy" decoding="async" src="images/web/thumbs/namelokBG2.jpg" alt="Girls celebrating their new pads" />
             <div class="s3d-info">
               <h3>Back to School</h3>
               <p>Girls celebrating their new pads</p>
             </div>
           </li>
           <li class="s3d-card" data-index="1">
-            <img src="images/web/thumbs/sch4.jpg" alt="School outreach across Narok" />
+            <img loading="lazy" decoding="async" src="images/web/thumbs/sch4.jpg" alt="School outreach across Narok" />
             <div class="s3d-info">
               <h3>Awareness Talks</h3>
               <p>School outreach across Narok</p>
             </div>
           </li>
           <li class="s3d-card" data-index="2">
-            <img src="images/web/thumbs/hsp3.jpg" alt="Fitting a leg brace" />
+            <img loading="lazy" decoding="async" src="images/web/thumbs/hsp3.jpg" alt="Fitting a leg brace" />
             <div class="s3d-info">
               <h3>Healing</h3>
               <p>Fitting a leg brace</p>
@@ -396,19 +399,19 @@
       <h2 class="partners-title">Our Partners</h2>
       <div class="partner-marquee">
         <div class="partner-logos">
-          <img src="images/Third Ladder.png" alt="Third Ladder" />
-          <img src="images/HNI.jpg" alt="Hands of Namelok Initiative" />
+          <img loading="lazy" decoding="async" src="images/Third Ladder.png" alt="Third Ladder" />
+          <img loading="lazy" decoding="async" src="images/HNI.jpg" alt="Hands of Namelok Initiative" />
         </div>
       </div>
     </section>
 
     <!-- ── SECTION ABOVE THE FOOTER ── -->
     <div id="contact-section"></div>
-    <script src="components/contact-section.js?v=4"></script>
+    <script defer src="components/contact-section.js?v=4"></script>
 
     <!-- ── FOOTER ── -->
     <div id="footer"></div>
-    <script src="components/footer.js?v=4"></script>
+    <script defer src="components/footer.js?v=4"></script>
 
     <!-- Video modal -->
     <dialog class="video-modal" id="videoModal" aria-label="Namelok Naretoi Home video">
@@ -423,11 +426,12 @@
       <img src="images/upArrow.svg" alt="Back to top" class="upArrow" />
     </div>
 
-    <script src="js/supabase-config.js?v=1"></script>
-    <script src="js/site-data.js?v=5"></script>
-    <script src="js/index.js?v=19"></script>
-    <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
-    <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
-    <script src="js/reveal.js?v=5"></script>
+    <script defer src="js/supabase-config.js?v=1"></script>
+    <script defer src="js/site-data.js?v=5"></script>
+    <script defer src="js/index.js?v=19"></script>
+    <script defer src="js/vendor/gsap.min.js?v=3.12.5"></script>
+    <script defer src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+    <script defer src="js/motion/hero.js?v=2"></script>
+    <script defer src="js/reveal.js?v=8"></script>
   </body>
 </html>

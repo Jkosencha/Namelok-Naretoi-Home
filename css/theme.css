@@ -229,11 +229,11 @@ a:hover > .arrow-icon, button:hover > .arrow-icon { transform: translateX(4px); 
 .page-hero-crumbs a:hover { color: var(--amber); }
 .page-hero-crumbs span { color: var(--amber); }
 
-.page-hero-about    { --hero-img: url("../images/namelokBG3.jpg"); }
+.page-hero-about    { --hero-img: url("../images/web/namelokBG3.jpg"); }
 .page-hero-gallery  { --hero-img: url("../images/namelokBG.jpg"); }
 .page-hero-stories  { --hero-img: url("../images/nam2.jpg"); }
 .page-hero-programs { --hero-img: url("../images/namelokBG2.jpg"); }
-.page-hero-contact  { --hero-img: url("../images/namelokBG3.jpg"); }
+.page-hero-contact  { --hero-img: url("../images/web/namelokBG3.jpg"); }
 .page-hero-donate   { --hero-img: url("../images/namelokBG2.jpg"); }
 
 /* Heart-in-hands mark, used on the home page cards */

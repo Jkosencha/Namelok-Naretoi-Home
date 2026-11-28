@@ -18,7 +18,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet" />
 
     <!--css links-->
-    <link rel="stylesheet" href="css/theme.css?v=18" />
+    <!-- the header photo, so it starts loading before the stylesheet asks for it -->
+    <link rel="preload" as="image" href="images/web/namelokBG3.jpg" fetchpriority="high" />
+    <link rel="stylesheet" href="css/theme.css?v=19" />
+    <link rel="stylesheet" href="css/motion/motion.css?v=5" />
     <link rel="stylesheet" href="css/index.css?v=40" />
 
     <title>About Us | Namelok Naretoi Home</title>
@@ -26,7 +29,7 @@
 
   <body>
     <div id="navbar"></div>
-    <script src="components/navbar.js?v=12"></script>
+    <script defer src="components/navbar.js?v=12"></script>
     <section class="page-hero page-hero-about">
       <div class="page-hero-inner">
         <div class="page-hero-content">
@@ -45,13 +48,13 @@
         <div class="aboutUsLeft">
           <div class="pill-collage">
             <div class="pill pill-side pill-left">
-              <img src="images/web/thumbs/nam5.jpg" alt="A child in a wheelchair with a caregiver" />
+              <img loading="lazy" decoding="async" src="images/web/thumbs/nam5.jpg" alt="A child in a wheelchair with a caregiver" />
             </div>
             <div class="pill pill-middle">
-              <img src="images/web/thumbs/aboutUs.jpg" alt="Namelok staff with children at the home" />
+              <img loading="lazy" decoding="async" src="images/web/thumbs/aboutUs.jpg" alt="Namelok staff with children at the home" />
             </div>
             <div class="pill pill-side pill-right">
-              <img src="images/web/thumbs/sch4.jpg" alt="Handing out sanitary pads at a school" />
+              <img loading="lazy" decoding="async" src="images/web/thumbs/sch4.jpg" alt="Handing out sanitary pads at a school" />
             </div>
           </div>
         </div>
@@ -204,6 +207,8 @@
       <div class="video-section">
         <div class="video-wrapper">
           <iframe
+            loading="lazy"
+            title="Namelok Naretoi Home video"
             width="100%"
             height="400"
             src="https://www.youtube.com/embed/wNAwy60G0jg"
@@ -217,20 +222,21 @@
 
     <!-- Footer -->
     <div id="contact-section"></div>
-    <script src="components/contact-section.js?v=4"></script>
+    <script defer src="components/contact-section.js?v=4"></script>
     <div id="footer"></div>
-    <script src="components/footer.js?v=4"></script>
+    <script defer src="components/footer.js?v=4"></script>
 
     <!-- Back to top -->
     <div class="upArrowCont" id="upArrow">
       <img src="images/upArrow.svg" alt="Back to top" class="upArrow" />
     </div>
 
-    <script src="js/supabase-config.js?v=1"></script>
-    <script src="js/site-data.js?v=5"></script>
-    <script src="js/index.js?v=19"></script>
-    <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
-    <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
-    <script src="js/reveal.js?v=5"></script>
+    <script defer src="js/supabase-config.js?v=1"></script>
+    <script defer src="js/site-data.js?v=5"></script>
+    <script defer src="js/index.js?v=19"></script>
+    <script defer src="js/vendor/gsap.min.js?v=3.12.5"></script>
+    <script defer src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+    <script defer src="js/motion/timeline.js?v=2"></script>
+    <script defer src="js/reveal.js?v=8"></script>
   </body>
 </html>

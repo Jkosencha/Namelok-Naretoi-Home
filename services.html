@@ -13,7 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css?v=18" />
+  <!-- the header photo, so it starts loading before the stylesheet asks for it -->
+  <link rel="preload" as="image" href="images/namelokBG2.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="css/theme.css?v=19" />
+  <link rel="stylesheet" href="css/motion/motion.css?v=5" />
   <link rel="stylesheet" href="css/programmes.css?v=14">
 </head>
 <body>
@@ -203,7 +206,7 @@
 <footer class="namelok-footer">
   <div class="footer-container">
     <div class="footer-brand">
-      <a class="footer-logo" href="index.html"><img src="images/logo.png" alt=""><span>Namelok<br>Naretoi Home</span></a>
+      <a class="footer-logo" href="index.html"><img loading="lazy" decoding="async" src="images/logo.png" alt=""><span>Namelok<br>Naretoi Home</span></a>
       <p>Supporting vulnerable children in Narok, Kenya through disability rehabilitation, inclusive education, protection and holistic care, since 1991.</p>
     </div>
     <div class="footer-col">
@@ -234,12 +237,13 @@
   </div>
 </footer>
 <div class="upArrowCont" id="upArrow"><img class="upArrow" src="images/upArrow.svg" alt="Back to top"></div>
-<script src="components/navbar.js?v=12"></script>
-<script src="js/programmes.js?v=5"></script>
-<script src="js/supabase-config.js?v=1"></script>
-<script src="js/site-data.js?v=5"></script>
-    <script src="js/vendor/gsap.min.js?v=3.12.5"></script>
-    <script src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
-    <script src="js/reveal.js?v=5"></script>
+<script defer src="components/navbar.js?v=12"></script>
+<script defer src="js/programmes.js?v=6"></script>
+<script defer src="js/supabase-config.js?v=1"></script>
+<script defer src="js/site-data.js?v=5"></script>
+    <script defer src="js/vendor/gsap.min.js?v=3.12.5"></script>
+    <script defer src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+    <script defer src="js/motion/programmes.js?v=2"></script>
+    <script defer src="js/reveal.js?v=8"></script>
   </body>
 </html>

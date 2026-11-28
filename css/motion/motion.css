@@ -1,0 +1,55 @@
+/* Motion effects for the website, kept in one place so they are easy to remove.
+
+   1. Page transitions between pages of the site (View Transitions API, no JavaScript).
+   Browsers without it (for now Firefox) simply change page as before.
+   Remove this file and its <link> tags to take the effect out. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* The navbar is the same on every page: it stays still instead of fading */
+  .title { view-transition-name: site-nav; }
+  ::view-transition-group(site-nav) { animation: none; }
+
+  /* The short page header glides between pages that have one */
+  .page-hero { view-transition-name: page-header; }
+  ::view-transition-group(page-header) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+
+  /* The rest of the page: the old one fades out, the new one fades in and rises slightly */
+  ::view-transition-old(root) { animation: 0.22s ease-in both vt-out; }
+  ::view-transition-new(root) { animation: 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Home hero headline (js/motion/hero.js): words are inline blocks so each can move on its own.
+   While the script prepares them, the card's text waits hidden; if the script never runs,
+   it shows anyway after 3 seconds. */
+.hero-word { display: inline-block; }
+.motion-hero .home-hero-card > * { opacity: 0; animation: motion-hero-safety 0s 3s forwards; }
+@keyframes motion-hero-safety { to { opacity: 1; } }
+
+/* About page timeline (js/motion/timeline.js): an amber line draws down over the faint one as you
+   scroll, and each numbered dot lights up as the line reaches it. Without the script the timeline
+   looks as before. */
+.tl-progress {
+  position: absolute; top: 10px; bottom: 10px; left: 50%; z-index: 0;
+  width: 3px; margin-left: -1.5px; border-radius: 999px;
+  background: linear-gradient(180deg, var(--amber), var(--amber-dark));
+  transform: scaleY(0); transform-origin: top; pointer-events: none;
+}
+.tl-dot::after {
+  content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 50%;
+  background: var(--amber); opacity: 0; transform: scale(0.6);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tl-dot { transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.3s ease; }
+.tl-dot.is-lit { transform: scale(1.12); color: var(--navy); }
+.tl-dot.is-lit::after { opacity: 1; transform: none; }
+@media (max-width: 800px) {
+  .tl-progress { left: 18px; }
+}
+
+/* Programmes page (js/motion/programmes.js): GSAP animates the switch, so the page's simple CSS
+   fade-in steps aside. With "reduce motion" the programme just appears. */
+.motion-programmes .prog-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .prog-panel { animation: none; } }
