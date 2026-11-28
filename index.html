@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- motion-hero: lets js/motion/hero.js animate the headline without a flash first -->
+    <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion-hero");</script>
     <link rel="icon" type="image/png" href="images/logo.png" />
     <link rel="apple-touch-icon" href="images/logo.png" />
 
@@ -429,6 +431,7 @@
     <script defer src="js/index.js?v=19"></script>
     <script defer src="js/vendor/gsap.min.js?v=3.12.5"></script>
     <script defer src="js/vendor/ScrollTrigger.min.js?v=3.12.5"></script>
+    <script defer src="js/motion/hero.js?v=2"></script>
     <script defer src="js/reveal.js?v=8"></script>
   </body>
 </html>

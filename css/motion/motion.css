@@ -20,3 +20,10 @@
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Home hero headline (js/motion/hero.js): words are inline blocks so each can move on its own.
+   While the script prepares them, the card's text waits hidden; if the script never runs,
+   it shows anyway after 3 seconds. */
+.hero-word { display: inline-block; }
+.motion-hero .home-hero-card > * { opacity: 0; animation: motion-hero-safety 0s 3s forwards; }
+@keyframes motion-hero-safety { to { opacity: 1; } }
