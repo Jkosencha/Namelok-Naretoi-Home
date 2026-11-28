@@ -1,0 +1,22 @@
+/* Motion effects for the website, kept in one place so they are easy to remove.
+
+   1. Page transitions between pages of the site (View Transitions API, no JavaScript).
+   Browsers without it (for now Firefox) simply change page as before.
+   Remove this file and its <link> tags to take the effect out. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* The navbar is the same on every page: it stays still instead of fading */
+  .title { view-transition-name: site-nav; }
+  ::view-transition-group(site-nav) { animation: none; }
+
+  /* The short page header glides between pages that have one */
+  .page-hero { view-transition-name: page-header; }
+  ::view-transition-group(page-header) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+
+  /* The rest of the page: the old one fades out, the new one fades in and rises slightly */
+  ::view-transition-old(root) { animation: 0.22s ease-in both vt-out; }
+  ::view-transition-new(root) { animation: 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
