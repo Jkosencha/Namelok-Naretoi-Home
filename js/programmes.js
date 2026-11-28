@@ -13,7 +13,10 @@
       t.tabIndex = on ? 0 : -1;
       if (on) strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: "smooth" });   // on phones the strip slides sideways
     });
+    const before = panels.find((p) => !p.hidden);
     panels.forEach((p) => { p.hidden = p.id !== id; });
+    // Tell anything listening (js/motion/programmes.js animates the switch) which programme opened
+    if (before && before.id !== id) document.dispatchEvent(new CustomEvent("namelok:programme", { detail: { panel: document.getElementById(id) } }));
     return true;
   };
   // Bring the open programme into view, under the sticky buttons

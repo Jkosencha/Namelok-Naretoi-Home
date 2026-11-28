@@ -48,3 +48,8 @@
 @media (max-width: 800px) {
   .tl-progress { left: 18px; }
 }
+
+/* Programmes page (js/motion/programmes.js): GSAP animates the switch, so the page's simple CSS
+   fade-in steps aside. With "reduce motion" the programme just appears. */
+.motion-programmes .prog-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .prog-panel { animation: none; } }
