@@ -118,7 +118,15 @@
       if (pending || !addsElements(list)) return;
       pending = setTimeout(() => { pending = 0; setup(); ST.refresh(); }, 200);
     }).observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("click", (e) => { if (e.target.closest(".prog-tab, .g-filter")) setTimeout(() => ST.refresh(), 60); });
+    // A programme or gallery filter changes the page height: re-measure once the page has finished
+    // scrolling to it (re-measuring during the smooth scroll would stop it partway)
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".prog-tab, .g-filter")) return;
+      let done = false;
+      const refresh = () => { if (!done) { done = true; ST.refresh(); } };
+      window.addEventListener("scrollend", refresh, { once: true });
+      setTimeout(refresh, 1200);   // browsers without the scrollend event, or when nothing scrolls
+    });
     window.addEventListener("load", () => ST.refresh());
     return;
   }
