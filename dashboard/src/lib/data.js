@@ -100,6 +100,12 @@ export async function createSupabaseBackend() {
       const data = check(await sb.storage.from("documents").createSignedUrl(path, 300, downloadName ? { download: downloadName } : undefined));
       return data.signedUrl;
     },
+    // The story photo must be public, but the child's photos are private: make a public copy of the chosen one
+    async publishPrivatePhoto(path) {
+      const blob = check(await sb.storage.from("child-files").download(path));
+      const name = path.split("/").pop() || "photo.jpg";
+      return this.uploadPublic(new File([blob], name, { type: blob.type || "image/jpeg" }));
+    },
 
     // ── Staff logins ──
     passwordSetup: linkType,
@@ -212,6 +218,7 @@ export function createDemoBackend() {
     staff: [],
     staff_documents: [],
     child_photos: [],
+    child_courses: [],
     distributions: [
       { id: uid(), visit_id: visit1, item: "pads", quantity: 240, distributed_on: day(10), notes: "", created_at: stamp(10) },
       { id: uid(), visit_id: visit1, item: "books", quantity: 60, distributed_on: day(10), notes: "", created_at: stamp(10) },
@@ -441,6 +448,27 @@ export function createDemoBackend() {
   tables.staff[0].user_id = "demo-admin";
   tables.staff_documents.push({ id: uid(), staff_id: tables.staff[0].id, title: "Employment contract", file_path: "", file_name: "contract.pdf", created_at: stamp(300) });
 
+  // College, courses and work for some of the older children
+  const older = tables.children.filter((c) => c.status === "graduated");
+  const yr = now.getFullYear();
+  const courses = [
+    ["Diploma in Journalism and Mass Communication", "Kenya Institute of Mass Communication", "diploma", "studying", yr - 1, yr + 1, "Intern at a local radio station during holidays"],
+    ["Certificate in Tailoring and Dressmaking", "Narok Vocational Training Centre", "certificate", "completed", yr - 3, yr - 2, "Runs a tailoring stall in Narok town"],
+    ["Bachelor of Education (Arts)", "Maasai Mara University", "degree", "studying", yr - 2, yr + 2, ""],
+    ["Certificate in Community Health", "Narok Medical Training College", "certificate", "completed", yr - 4, yr - 3, "Works as a community health volunteer"],
+  ];
+  older.slice(0, courses.length).forEach((c, i) => {
+    const [course, institution, level, status, start_year, end_year, occupation] = courses[i];
+    if (status === "studying") { c.status = "at_campus"; c.left_on = null; c.leaving_note = ""; c.class_track = "tertiary"; c.school_name = institution; }
+    c.occupation = occupation;
+    tables.child_courses.push({ id: uid(), child_id: c.id, course, institution, level, status, start_year, end_year, notes: "", created_at: stamp(300), updated_at: stamp(300) });
+  });
+  tables.children.forEach((c) => { if (c.occupation === undefined) c.occupation = ""; });
+  // One story is written about a child, so it shows on their page
+  tables.stories.forEach((st) => { st.child_id = null; });
+  const storyChild = tables.children.find((c) => c.category === "rescued_girl" && c.status !== "in_care") || tables.children[4];
+  Object.assign(tables.stories[0], { child_id: storyChild.id });
+
   const copy = (x) => JSON.parse(JSON.stringify(x));
   // The same automatic links the database makes (supabase/updates/2026-11-09b-connections-and-security.sql)
   const anonymous = (n) => !String(n || "").trim() || ["anonymous", "anon", "well-wisher", "well wisher", "unknown"].includes(String(n).trim().toLowerCase());
@@ -499,7 +527,9 @@ export function createDemoBackend() {
         tables.child_events = tables.child_events.filter((e) => e.child_id !== id);
         tables.child_photos = tables.child_photos.filter((e) => e.child_id !== id);
         tables.sponsorships = tables.sponsorships.filter((e) => e.child_id !== id);
+        tables.child_courses = tables.child_courses.filter((e) => e.child_id !== id);
         tables.expenses.forEach((e) => { if (e.child_id === id) e.child_id = null; });
+        tables.stories.forEach((e) => { if (e.child_id === id) e.child_id = null; });
       }
       if (table === "staff") tables.staff_documents = tables.staff_documents.filter((e) => e.staff_id !== id);
       if (table === "donations") tables.expenses.forEach((e) => { if (e.donation_id === id) e.donation_id = null; });
@@ -518,6 +548,7 @@ export function createDemoBackend() {
     async uploadPrivate(file) { return URL.createObjectURL(file); },
     async uploadDocument(file) { return URL.createObjectURL(file); },
     async documentUrl(path) { return path; },
+    async publishPrivatePhoto(path) { return path; },
     async privateUrl(path) { return path; },
     async privateUrls(paths) { return Object.fromEntries(paths.filter(Boolean).map((p) => [p, p])); },
     async removePrivate() {},

@@ -14,6 +14,7 @@ export type Field = {
   min?: number
   pattern?: string
   default?: unknown
+  optional?: boolean   // a number that may be left empty (saved as empty, not 0)
 }
 export type Resource = {
   table: string
@@ -58,6 +59,12 @@ export function nextExpected(pattern: string, last?: string) {
   d.setMonth(d.getMonth() + months)
   return d
 }
+
+// College, TVET and university courses
+export const COURSE_LEVEL = opt([["", "Not recorded"], ["certificate", "Certificate"], ["diploma", "Diploma"], ["degree", "Degree"], ["masters", "Master's"], ["vocational", "Vocational / TVET"], ["short_course", "Short course"], ["other", "Other"]])
+export const COURSE_STATUS = opt([["studying", "Studying now"], ["completed", "Completed"], ["paused", "On a break"], ["stopped", "Stopped"]])
+// Story category that fits a child's category
+export const storyCategoryFor = (childCategory: string) => (childCategory?.startsWith("rescued") ? "rescue" : childCategory === "disability" ? "disability" : "education")
 
 export const CALENDAR_KINDS = opt([["meeting", "Staff meeting"], ["board", "Board meeting"], ["donor", "Donor visit"], ["event", "Community event"], ["holiday", "Holiday"], ["other", "Other"]])
 export const CONTRACT_TYPE = opt([["", "Not recorded"], ["permanent", "Permanent"], ["fixed_term", "Fixed term"], ["casual", "Casual"], ["volunteer", "Volunteer"]])
@@ -107,6 +114,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "title", label: "Title", required: true },
       { name: "slug", label: "Web address", required: true, help: "Lowercase words joined by dashes, e.g. from-risk-to-resilience", pattern: "[a-z0-9-]+" },
       { name: "child_name", label: "Child's name (as shown publicly)", help: "Use a first name or a changed name to protect the child." },
+      { name: "child_id", label: "About which child (private)", type: "select", optionsFrom: "children", help: "Links the story to the child's page. Never shown on the website." },
       { name: "age", label: "Age" },
       { name: "category", label: "Category", type: "select", options: opt([["rescue", "Rescue"], ["disability", "Disability"], ["education", "Education"], ["community", "Community"]]) },
       { name: "summary", label: "Short summary (for cards)", type: "textarea", rows: 3 },
@@ -187,6 +195,7 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "school_name", label: "School" },
       { name: "class", label: "School system and class", type: "class" },
       { name: "school_class", label: "Class details (optional)", help: "e.g. the unit or level for a special needs class" },
+      { name: "occupation", label: "What they do now (optional)", help: "e.g. Works as a tailor in Narok, Intern at a radio station. Courses are added on the child's page." },
       { section: "Family" },
       { name: "guardian_name", label: "Guardian" },
       { name: "guardian_phone", label: "Guardian's phone" },
@@ -241,6 +250,18 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "type", label: "Type", type: "select", options: EVENT_TYPES },
       { name: "title", label: "What happened", required: true },
       { name: "details", label: "Details", type: "textarea", rows: 4 },
+    ],
+  },
+  child_courses: {
+    table: "child_courses", title: "Courses", singular: "course", order: "start_year",
+    fields: [
+      { name: "course", label: "Course", required: true, help: "e.g. Diploma in Journalism, Certificate in Tailoring" },
+      { name: "institution", label: "College, TVET or university" },
+      { name: "level", label: "Level", type: "select", options: COURSE_LEVEL },
+      { name: "status", label: "Status", type: "select", options: COURSE_STATUS },
+      { name: "start_year", label: "Started (year)", type: "number", min: 1990, optional: true },
+      { name: "end_year", label: "Finished, or expected to finish (year)", type: "number", min: 1990, optional: true },
+      { name: "notes", label: "Notes", type: "textarea", rows: 2, help: "e.g. Sponsored by Wellspring, attachment at a newspaper" },
     ],
   },
   calendar_events: {
