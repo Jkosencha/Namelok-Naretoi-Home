@@ -19,6 +19,8 @@
     fetch(`${cfg.url}/rest/v1/${path}`, { headers: AUTH })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 
+  // The columns the website shows (the database keeps private which child a story is about)
+  const STORY_COLS = "slug,title,child_name,age,category,summary,body,image_url,featured,sort_order";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // Images saved by the dashboard are full URLs; the starting photos are site-relative
   const img = (url) => (/^(https?:|blob:|data:|\/)/.test(url) ? url : root + url);
@@ -168,9 +170,9 @@
   get("site_settings?select=key,value").then(applySettings).catch(() => {});
   const slug = new URLSearchParams(location.search).get("s");
   if (document.getElementById("storyPage") && slug)
-    get(`stories?select=*&published=eq.true&slug=eq.${encodeURIComponent(slug)}`).then(applyStoryPage).catch(() => {});
+    get(`stories?select=${STORY_COLS}&published=eq.true&slug=eq.${encodeURIComponent(slug)}`).then(applyStoryPage).catch(() => {});
   if (document.querySelector(".stories-grid, .featured-story"))
-    get("stories?select=*&published=eq.true&order=sort_order.asc").then(applyStories).catch(() => {});
+    get(`stories?select=${STORY_COLS}&published=eq.true&order=sort_order.asc`).then(applyStories).catch(() => {});
   if (document.querySelector(".gallery-masonry"))
     get("gallery_photos?select=*&published=eq.true&order=sort_order.asc").then(applyGallery).catch(() => {});
 })();
