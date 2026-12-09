@@ -39,10 +39,10 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarSeparator />
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         {NAV.map(([group, items], i) => (
-          <SidebarGroup key={i} className="py-1">
-            {group && <SidebarGroupLabel className="text-sidebar-foreground/50">{group}</SidebarGroupLabel>}
+          <SidebarGroup key={i} className="py-0.5">
+            {group && <SidebarGroupLabel className="h-6 text-sidebar-foreground/50">{group}</SidebarGroupLabel>}
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map(([to, text, Icon]) => (
