@@ -15,6 +15,7 @@ import { useDb } from "@/lib/backend"
 import { EXPENSE_CATEGORY, isCurrent, lookupLabel } from "@/lib/domain"
 import { cash, fmtDate, friendly, money, today, type Row } from "@/lib/format"
 import { fundSummary } from "@/lib/funds"
+import { budgetSummary, lineFor } from "@/lib/budgets"
 
 const isPdf = (name = "") => /\.pdf$/i.test(name)
 
@@ -23,7 +24,7 @@ export function ExpenseDialog({ open, onOpenChange, row, donorId, donationId, ch
   open: boolean; onOpenChange: (o: boolean) => void; row?: Row | null; donorId?: string; donationId?: string; childId?: string; onSaved: () => void
 }) {
   const db = useDb()
-  const [lists, setLists] = useState<{ donors: Row[]; children: Row[]; sponsorships: Row[]; donations: Row[]; expenses: Row[] }>({ donors: [], children: [], sponsorships: [], donations: [], expenses: [] })
+  const [lists, setLists] = useState<{ donors: Row[]; children: Row[]; sponsorships: Row[]; donations: Row[]; expenses: Row[]; budgets: Row[]; budget_lines: Row[] }>({ donors: [], children: [], sponsorships: [], donations: [], expenses: [], budgets: [], budget_lines: [] })
   const [v, setV] = useState<Row>({})
   const [preview, setPreview] = useState("")
   const [err, setErr] = useState(""), [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false), [confirm, setConfirm] = useState(false)
@@ -34,7 +35,8 @@ export function ExpenseDialog({ open, onOpenChange, row, donorId, donationId, ch
   useEffect(() => {
     if (!open) return
     setErr(""); setAdded(0)
-    Promise.all(["donors", "children", "sponsorships", "donations", "expenses"].map((t) => db.list(t))).then(([donors, children, sponsorships, donations, expenses]) => setLists({ donors, children, sponsorships, donations, expenses }))
+    Promise.all(["donors", "children", "sponsorships", "donations", "expenses", "budgets", "budget_lines"].map((t) => db.list(t).catch(() => [])))
+      .then(([donors, children, sponsorships, donations, expenses, budgets, budget_lines]) => setLists({ donors, children, sponsorships, donations, expenses, budgets, budget_lines }))
     setV(row ? { ...row, donor_id: row.donor_id || "", donation_id: row.donation_id || "", child_id: row.child_id || "" } : blank())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, row, donorId, childId, db])
@@ -52,6 +54,9 @@ export function ExpenseDialog({ open, onOpenChange, row, donorId, donationId, ch
   const giftLeft = (d: Row) => Number(d.amount) - others.filter((e) => e.donation_id === d.id).reduce((t, e) => t + Number(e.amount), 0)
   const gifts = lists.donations.filter((d) => (v.donor_id ? d.donor_id === v.donor_id : !d.donor_id)).sort((a, b) => (a.received_on < b.received_on ? 1 : -1))
   const gift = v.donation_id ? lists.donations.find((d) => d.id === v.donation_id) : null
+  // Which budget line this expense counts against, and what is left on it before this expense
+  const inLine = v.spent_on ? lineFor({ donor_id: v.donor_id || null, spent_on: v.spent_on, category: v.category }, lists.budgets, lists.budget_lines) : null
+  const lineLeft = inLine ? budgetSummary(inLine.budget, lists.budget_lines, others).rows.find((r) => (inLine.line ? r.id === inLine.line.id : !r.id)) : null
   const giftChoices = gifts.map((d) => ({ value: d.id, label: `${fmtDate(d.received_on)} · ${d.currency !== "KES" && d.original_amount ? `${cash(d.original_amount, d.currency)} (${money(d.amount)})` : money(d.amount)}${v.donor_id ? "" : " · " + d.donor_name}`, sub: `${money(giftLeft(d))} left` }))
   // Choosing a gift also sets whose funds it is
   const chooseGift = (id: string) => { const d = lists.donations.find((x) => x.id === id); set({ donation_id: id, ...(d ? { donor_id: d.donor_id || "" } : {}) }) }
@@ -126,7 +131,10 @@ export function ExpenseDialog({ open, onOpenChange, row, donorId, donationId, ch
               <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="ex_desc">What was it for?</Label><Input id="ex_desc" value={v.description ?? ""} onChange={(e) => set({ description: e.target.value })} placeholder="e.g. Term 1 school fees" autoFocus /></div>
               <div className="grid gap-1.5"><Label htmlFor="ex_amount">Amount (KES)</Label><Input id="ex_amount" type="number" min={0} step="any" value={v.amount ?? ""} onChange={(e) => set({ amount: e.target.value })} /></div>
               <div className="grid gap-1.5"><Label htmlFor="ex_date">Date</Label><Input id="ex_date" type="date" required value={v.spent_on ?? ""} onChange={(e) => set({ spent_on: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label htmlFor="ex_cat">Category</Label><SelectField id="ex_cat" value={v.category ?? "other"} options={EXPENSE_CATEGORY} onChange={(c) => set({ category: c })} /></div>
+              <div className="grid gap-1.5"><Label htmlFor="ex_cat">Category</Label><SelectField id="ex_cat" value={v.category ?? "other"} options={EXPENSE_CATEGORY} onChange={(c) => set({ category: c })} />
+                {inLine && <p className={"text-xs " + (inLine.line && lineLeft && Number(v.amount) > lineLeft.remaining ? "font-medium text-destructive" : "text-muted-foreground")}>
+                  {inLine.line ? `Counts towards ${inLine.budget.title}, “${inLine.lineName}”: ${money(Math.max(0, lineLeft?.remaining ?? Number(inLine.line.amount)))} left before this.`
+                    : `${inLine.budget.title} has no line for this category.`}</p>}</div>
               <div className="grid gap-1.5"><Label htmlFor="ex_vendor">Paid to</Label><Input id="ex_vendor" value={v.vendor ?? ""} onChange={(e) => set({ vendor: e.target.value })} placeholder="Shop, school, hospital…" /></div>
               <div className="grid min-w-0 gap-1.5"><Label htmlFor="ex_fund">Paid from</Label>
                 <SearchSelect id="ex_fund" value={v.donor_id ?? ""} onChange={(id) => set({ donor_id: id, donation_id: "" })} placeholder="General funds" choices={donorChoices} extra={[{ value: "", label: "General funds" }]} />

@@ -222,6 +222,8 @@ export function createDemoBackend() {
     staff_documents: [],
     child_photos: [],
     child_courses: [],
+    budgets: [],
+    budget_lines: [],
     documents: [],
     distributions: [
       { id: uid(), visit_id: visit1, item: "pads", quantity: 240, distributed_on: day(10), notes: "", created_at: stamp(10) },
@@ -452,6 +454,23 @@ export function createDemoBackend() {
   tables.staff[0].user_id = "demo-admin";
   tables.staff_documents.push({ id: uid(), staff_id: tables.staff[0].id, title: "Employment contract", file_path: "", file_name: "contract.pdf", created_at: stamp(300) });
 
+  // Budgets: what each funder allocated this quarter and last, in lines by category
+  const qStart = (offset) => new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3 + offset * 3, 1);
+  const qName = (d) => `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`;
+  const budget = (donor, start, amount, lines, extra = {}) => {
+    const end = new Date(start.getFullYear(), start.getMonth() + 3, 0);
+    const b = { id: uid(), donor_id: donor ? donor.id : null, title: `${donor ? donor.name : "General funds"} ${qName(start)}`, period_start: iso(start), period_end: iso(end),
+      amount, currency: "KES", original_amount: null, exchange_rate: null, notes: "", created_at: start.toISOString(), updated_at: start.toISOString(), ...extra };
+    tables.budgets.push(b);
+    lines.forEach(([category, name, lineAmount], i) => tables.budget_lines.push({ id: uid(), budget_id: b.id, name, category, amount: lineAmount, sort_order: i, created_at: b.created_at }));
+  };
+  for (const offset of [0, -1]) {
+    budget(donorRow["Third Ladder"], qStart(offset), 160000, [["medical", "Medical care and physiotherapy", 120000], ["transport", "Transport to hospital", 25000], ["hygiene", "Sanitary and hygiene", 15000]],
+      { currency: "USD", original_amount: 1250, exchange_rate: 128 });
+    budget(donorRow["Wellspring International"], qStart(offset), 330000, [["school_fees", "School fees (sponsored children)", 150000], ["school_items", "Uniform, books and school items", 40000], ["food", "Food", 140000]],
+      { currency: "USD", original_amount: 2580, exchange_rate: 128 });
+  }
+
   // Documents library: cover letters and reports filed by month (demo entries have no real file)
   const docFor = (title, category, monthsAgo, donor) => {
     const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 5);
@@ -526,6 +545,8 @@ export function createDemoBackend() {
     },
     async insert(table, row) {
       await delay();
+      if (table === "budget_lines" && tables.budget_lines.some((l) => l.budget_id === row.budget_id && l.category === row.category))
+        throw new Error('duplicate key value violates unique constraint "budget_lines_budget_id_category_key"');
       const full = links(table, { id: uid(), created_at: new Date().toISOString(), ...row });
       tables[table].push(full);
       return copy(full);
@@ -553,6 +574,7 @@ export function createDemoBackend() {
         tables.expenses.forEach((e) => { if (e.child_id === id) e.child_id = null; });
         tables.stories.forEach((e) => { if (e.child_id === id) e.child_id = null; });
       }
+      if (table === "budgets") tables.budget_lines = tables.budget_lines.filter((e) => e.budget_id !== id);
       if (table === "staff") tables.staff_documents = tables.staff_documents.filter((e) => e.staff_id !== id);
       if (table === "donations") tables.expenses.forEach((e) => { if (e.donation_id === id) e.donation_id = null; });
       if (table === "donors") {
@@ -560,6 +582,7 @@ export function createDemoBackend() {
         tables.expenses.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.donations.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.reports.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
+        tables.budgets.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.documents.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
       }
     },
