@@ -60,9 +60,12 @@ export function nextExpected(pattern: string, last?: string) {
   return d
 }
 
-// College, TVET and university courses
+// College, TVET and university courses, and the library's kinds of documents
 export const COURSE_LEVEL = opt([["", "Not recorded"], ["certificate", "Certificate"], ["diploma", "Diploma"], ["degree", "Degree"], ["masters", "Master's"], ["vocational", "Vocational / TVET"], ["short_course", "Short course"], ["other", "Other"]])
 export const COURSE_STATUS = opt([["studying", "Studying now"], ["completed", "Completed"], ["paused", "On a break"], ["stopped", "Stopped"]])
+export const DOC_CATEGORY = opt([["cover_letter", "Cover letter"], ["monthly_report", "Monthly report"], ["quarterly_report", "Quarterly report"], ["annual_report", "Annual report"],
+  ["budget", "Budget & expenditure"], ["financial", "Financial statement"], ["proposal", "Proposal"], ["agreement", "Agreement / contract"], ["other", "Other"]])
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 // Story category that fits a child's category
 export const storyCategoryFor = (childCategory: string) => (childCategory?.startsWith("rescued") ? "rescue" : childCategory === "disability" ? "disability" : "education")
 

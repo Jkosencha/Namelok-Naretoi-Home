@@ -14,6 +14,7 @@ import { LoginScreen, MessageScreen, SetPasswordScreen, SetupScreen } from "@/pa
 import { CalendarPage } from "@/pages/calendar"
 import { ChildPage, ChildrenPage } from "@/pages/children"
 import { DonationsPage } from "@/pages/donations"
+import { DocumentsPage } from "@/pages/documents"
 import { DonorPage, DonorsPage } from "@/pages/donors"
 import { ExpensesPage } from "@/pages/expenses"
 import { MessagesPage } from "@/pages/messages"
@@ -126,6 +127,7 @@ function Shell({ db, user }: { db: Backend; user: { email: string } }) {
                   <Route path="/donors" element={<DonorsPage />} />
                   <Route path="/donors/:id" element={<DonorPage />} />
                   <Route path="/expenses" element={<ExpensesPage />} />
+                  <Route path="/documents" element={<DocumentsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/staff" element={<StaffPage />} />
                   <Route path="/outreach_visits" element={<VisitsPage />} />

@@ -100,6 +100,9 @@ export async function createSupabaseBackend() {
       const data = check(await sb.storage.from("documents").createSignedUrl(path, 300, downloadName ? { download: downloadName } : undefined));
       return data.signedUrl;
     },
+    async removeDocument(path) {
+      if (path) check(await sb.storage.from("documents").remove([path]));
+    },
     // The story photo must be public, but the child's photos are private: make a public copy of the chosen one
     async publishPrivatePhoto(path) {
       const blob = check(await sb.storage.from("child-files").download(path));
@@ -219,6 +222,7 @@ export function createDemoBackend() {
     staff_documents: [],
     child_photos: [],
     child_courses: [],
+    documents: [],
     distributions: [
       { id: uid(), visit_id: visit1, item: "pads", quantity: 240, distributed_on: day(10), notes: "", created_at: stamp(10) },
       { id: uid(), visit_id: visit1, item: "books", quantity: 60, distributed_on: day(10), notes: "", created_at: stamp(10) },
@@ -448,6 +452,24 @@ export function createDemoBackend() {
   tables.staff[0].user_id = "demo-admin";
   tables.staff_documents.push({ id: uid(), staff_id: tables.staff[0].id, title: "Employment contract", file_path: "", file_name: "contract.pdf", created_at: stamp(300) });
 
+  // Documents library: cover letters and reports filed by month (demo entries have no real file)
+  const docFor = (title, category, monthsAgo, donor) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 5);
+    tables.documents.push({ id: uid(), title, category, doc_year: d.getFullYear(), doc_month: category === "annual_report" ? null : d.getMonth() + 1, donor_id: donor ? donor.id : null,
+      file_path: "", file_name: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + (category === "budget" ? ".xlsx" : category === "cover_letter" ? ".docx" : ".pdf"),
+      file_size: between(60, 900) * 1024, notes: "", created_at: d.toISOString(), updated_at: d.toISOString() });
+  };
+  for (let m = 0; m < 4; m++) {
+    const monthName = new Date(now.getFullYear(), now.getMonth() - m, 1).toLocaleDateString("en-GB", { month: "long" });
+    docFor(`Monthly report, ${monthName}`, "monthly_report", m, null);
+  }
+  docFor("Cover letter to Third Ladder", "cover_letter", 1, donorRow["Third Ladder"]);
+  docFor("Cover letter to Wellspring International", "cover_letter", 2, donorRow["Wellspring International"]);
+  docFor("Third Ladder budget and expenditure", "budget", 1, donorRow["Third Ladder"]);
+  docFor("Quarterly report to Wellspring", "quarterly_report", 3, donorRow["Wellspring International"]);
+  docFor("Grant agreement", "agreement", 10, donorRow["Third Ladder"]);
+  docFor(`Annual report ${now.getFullYear() - 1}`, "annual_report", 11, null);
+
   // College, courses and work for some of the older children
   const older = tables.children.filter((c) => c.status === "graduated");
   const yr = now.getFullYear();
@@ -538,6 +560,7 @@ export function createDemoBackend() {
         tables.expenses.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.donations.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.reports.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
+        tables.documents.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
       }
     },
     async saveSetting(key, value) {
@@ -548,6 +571,7 @@ export function createDemoBackend() {
     async uploadPrivate(file) { return URL.createObjectURL(file); },
     async uploadDocument(file) { return URL.createObjectURL(file); },
     async documentUrl(path) { return path; },
+    async removeDocument() {},
     async publishPrivatePhoto(path) { return path; },
     async privateUrl(path) { return path; },
     async privateUrls(paths) { return Object.fromEntries(paths.filter(Boolean).map((p) => [p, p])); },
