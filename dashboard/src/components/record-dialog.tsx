@@ -125,7 +125,7 @@ export function RecordDialog({ resource, row, open, onOpenChange, onSaved, onRem
         continue
       }
       const v = values[f.name]
-      data[f.name] = f.type === "checkbox" ? Boolean(v) : f.type === "number" ? (v === "" ? 0 : Number(v)) : f.type === "date" ? v || null : f.optionsFrom ? v || null : typeof v === "string" ? v.trim() : v
+      data[f.name] = f.type === "checkbox" ? Boolean(v) : f.type === "number" ? (v === "" || v == null ? (f.optional ? null : 0) : Number(v)) : f.type === "date" ? v || null : f.optionsFrom ? v || null : typeof v === "string" ? v.trim() : v
     }
     setSaving(true)
     try {

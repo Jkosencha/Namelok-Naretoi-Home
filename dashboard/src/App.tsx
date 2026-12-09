@@ -11,9 +11,11 @@ import { SiteHeader } from "@/components/site-header"
 import { BackendProvider, type Backend } from "@/lib/backend"
 import { createDemoBackend, createSupabaseBackend, isConfigured } from "@/lib/data"
 import { LoginScreen, MessageScreen, SetPasswordScreen, SetupScreen } from "@/pages/auth"
+import { BudgetPage, BudgetsPage } from "@/pages/budgets"
 import { CalendarPage } from "@/pages/calendar"
 import { ChildPage, ChildrenPage } from "@/pages/children"
 import { DonationsPage } from "@/pages/donations"
+import { DocumentsPage } from "@/pages/documents"
 import { DonorPage, DonorsPage } from "@/pages/donors"
 import { ExpensesPage } from "@/pages/expenses"
 import { MessagesPage } from "@/pages/messages"
@@ -126,6 +128,9 @@ function Shell({ db, user }: { db: Backend; user: { email: string } }) {
                   <Route path="/donors" element={<DonorsPage />} />
                   <Route path="/donors/:id" element={<DonorPage />} />
                   <Route path="/expenses" element={<ExpensesPage />} />
+                  <Route path="/budgets" element={<BudgetsPage />} />
+                  <Route path="/budgets/:id" element={<BudgetPage />} />
+                  <Route path="/documents" element={<DocumentsPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/staff" element={<StaffPage />} />
                   <Route path="/outreach_visits" element={<VisitsPage />} />

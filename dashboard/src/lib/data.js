@@ -100,6 +100,15 @@ export async function createSupabaseBackend() {
       const data = check(await sb.storage.from("documents").createSignedUrl(path, 300, downloadName ? { download: downloadName } : undefined));
       return data.signedUrl;
     },
+    async removeDocument(path) {
+      if (path) check(await sb.storage.from("documents").remove([path]));
+    },
+    // The story photo must be public, but the child's photos are private: make a public copy of the chosen one
+    async publishPrivatePhoto(path) {
+      const blob = check(await sb.storage.from("child-files").download(path));
+      const name = path.split("/").pop() || "photo.jpg";
+      return this.uploadPublic(new File([blob], name, { type: blob.type || "image/jpeg" }));
+    },
 
     // ── Staff logins ──
     passwordSetup: linkType,
@@ -212,6 +221,10 @@ export function createDemoBackend() {
     staff: [],
     staff_documents: [],
     child_photos: [],
+    child_courses: [],
+    budgets: [],
+    budget_lines: [],
+    documents: [],
     distributions: [
       { id: uid(), visit_id: visit1, item: "pads", quantity: 240, distributed_on: day(10), notes: "", created_at: stamp(10) },
       { id: uid(), visit_id: visit1, item: "books", quantity: 60, distributed_on: day(10), notes: "", created_at: stamp(10) },
@@ -441,6 +454,62 @@ export function createDemoBackend() {
   tables.staff[0].user_id = "demo-admin";
   tables.staff_documents.push({ id: uid(), staff_id: tables.staff[0].id, title: "Employment contract", file_path: "", file_name: "contract.pdf", created_at: stamp(300) });
 
+  // Budgets: what each funder allocated this quarter and last, in lines by category
+  const qStart = (offset) => new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3 + offset * 3, 1);
+  const qName = (d) => `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`;
+  const budget = (donor, start, amount, lines, extra = {}) => {
+    const end = new Date(start.getFullYear(), start.getMonth() + 3, 0);
+    const b = { id: uid(), donor_id: donor ? donor.id : null, title: `${donor ? donor.name : "General funds"} ${qName(start)}`, period_start: iso(start), period_end: iso(end),
+      amount, currency: "KES", original_amount: null, exchange_rate: null, notes: "", created_at: start.toISOString(), updated_at: start.toISOString(), ...extra };
+    tables.budgets.push(b);
+    lines.forEach(([category, name, lineAmount], i) => tables.budget_lines.push({ id: uid(), budget_id: b.id, name, category, amount: lineAmount, sort_order: i, created_at: b.created_at }));
+  };
+  for (const offset of [0, -1]) {
+    budget(donorRow["Third Ladder"], qStart(offset), 160000, [["medical", "Medical care and physiotherapy", 120000], ["transport", "Transport to hospital", 25000], ["hygiene", "Sanitary and hygiene", 15000]],
+      { currency: "USD", original_amount: 1250, exchange_rate: 128 });
+    budget(donorRow["Wellspring International"], qStart(offset), 330000, [["school_fees", "School fees (sponsored children)", 150000], ["school_items", "Uniform, books and school items", 40000], ["food", "Food", 140000]],
+      { currency: "USD", original_amount: 2580, exchange_rate: 128 });
+  }
+
+  // Documents library: cover letters and reports filed by month (demo entries have no real file)
+  const docFor = (title, category, monthsAgo, donor) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 5);
+    tables.documents.push({ id: uid(), title, category, doc_year: d.getFullYear(), doc_month: category === "annual_report" ? null : d.getMonth() + 1, donor_id: donor ? donor.id : null,
+      file_path: "", file_name: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + (category === "budget" ? ".xlsx" : category === "cover_letter" ? ".docx" : ".pdf"),
+      file_size: between(60, 900) * 1024, notes: "", created_at: d.toISOString(), updated_at: d.toISOString() });
+  };
+  for (let m = 0; m < 4; m++) {
+    const monthName = new Date(now.getFullYear(), now.getMonth() - m, 1).toLocaleDateString("en-GB", { month: "long" });
+    docFor(`Monthly report, ${monthName}`, "monthly_report", m, null);
+  }
+  docFor("Cover letter to Third Ladder", "cover_letter", 1, donorRow["Third Ladder"]);
+  docFor("Cover letter to Wellspring International", "cover_letter", 2, donorRow["Wellspring International"]);
+  docFor("Third Ladder budget and expenditure", "budget", 1, donorRow["Third Ladder"]);
+  docFor("Quarterly report to Wellspring", "quarterly_report", 3, donorRow["Wellspring International"]);
+  docFor("Grant agreement", "agreement", 10, donorRow["Third Ladder"]);
+  docFor(`Annual report ${now.getFullYear() - 1}`, "annual_report", 11, null);
+
+  // College, courses and work for some of the older children
+  const older = tables.children.filter((c) => c.status === "graduated");
+  const yr = now.getFullYear();
+  const courses = [
+    ["Diploma in Journalism and Mass Communication", "Kenya Institute of Mass Communication", "diploma", "studying", yr - 1, yr + 1, "Intern at a local radio station during holidays"],
+    ["Certificate in Tailoring and Dressmaking", "Narok Vocational Training Centre", "certificate", "completed", yr - 3, yr - 2, "Runs a tailoring stall in Narok town"],
+    ["Bachelor of Education (Arts)", "Maasai Mara University", "degree", "studying", yr - 2, yr + 2, ""],
+    ["Certificate in Community Health", "Narok Medical Training College", "certificate", "completed", yr - 4, yr - 3, "Works as a community health volunteer"],
+  ];
+  older.slice(0, courses.length).forEach((c, i) => {
+    const [course, institution, level, status, start_year, end_year, occupation] = courses[i];
+    if (status === "studying") { c.status = "at_campus"; c.left_on = null; c.leaving_note = ""; c.class_track = "tertiary"; c.school_name = institution; }
+    c.occupation = occupation;
+    tables.child_courses.push({ id: uid(), child_id: c.id, course, institution, level, status, start_year, end_year, notes: "", created_at: stamp(300), updated_at: stamp(300) });
+  });
+  tables.children.forEach((c) => { if (c.occupation === undefined) c.occupation = ""; });
+  // One story is written about a child, so it shows on their page
+  tables.stories.forEach((st) => { st.child_id = null; });
+  const storyChild = tables.children.find((c) => c.category === "rescued_girl" && c.status !== "in_care") || tables.children[4];
+  Object.assign(tables.stories[0], { child_id: storyChild.id });
+
   const copy = (x) => JSON.parse(JSON.stringify(x));
   // The same automatic links the database makes (supabase/updates/2026-11-09b-connections-and-security.sql)
   const anonymous = (n) => !String(n || "").trim() || ["anonymous", "anon", "well-wisher", "well wisher", "unknown"].includes(String(n).trim().toLowerCase());
@@ -476,6 +545,8 @@ export function createDemoBackend() {
     },
     async insert(table, row) {
       await delay();
+      if (table === "budget_lines" && tables.budget_lines.some((l) => l.budget_id === row.budget_id && l.category === row.category))
+        throw new Error('duplicate key value violates unique constraint "budget_lines_budget_id_category_key"');
       const full = links(table, { id: uid(), created_at: new Date().toISOString(), ...row });
       tables[table].push(full);
       return copy(full);
@@ -499,8 +570,11 @@ export function createDemoBackend() {
         tables.child_events = tables.child_events.filter((e) => e.child_id !== id);
         tables.child_photos = tables.child_photos.filter((e) => e.child_id !== id);
         tables.sponsorships = tables.sponsorships.filter((e) => e.child_id !== id);
+        tables.child_courses = tables.child_courses.filter((e) => e.child_id !== id);
         tables.expenses.forEach((e) => { if (e.child_id === id) e.child_id = null; });
+        tables.stories.forEach((e) => { if (e.child_id === id) e.child_id = null; });
       }
+      if (table === "budgets") tables.budget_lines = tables.budget_lines.filter((e) => e.budget_id !== id);
       if (table === "staff") tables.staff_documents = tables.staff_documents.filter((e) => e.staff_id !== id);
       if (table === "donations") tables.expenses.forEach((e) => { if (e.donation_id === id) e.donation_id = null; });
       if (table === "donors") {
@@ -508,6 +582,8 @@ export function createDemoBackend() {
         tables.expenses.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.donations.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
         tables.reports.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
+        tables.budgets.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
+        tables.documents.forEach((e) => { if (e.donor_id === id) e.donor_id = null; });
       }
     },
     async saveSetting(key, value) {
@@ -518,6 +594,8 @@ export function createDemoBackend() {
     async uploadPrivate(file) { return URL.createObjectURL(file); },
     async uploadDocument(file) { return URL.createObjectURL(file); },
     async documentUrl(path) { return path; },
+    async removeDocument() {},
+    async publishPrivatePhoto(path) { return path; },
     async privateUrl(path) { return path; },
     async privateUrls(paths) { return Object.fromEntries(paths.filter(Boolean).map((p) => [p, p])); },
     async removePrivate() {},

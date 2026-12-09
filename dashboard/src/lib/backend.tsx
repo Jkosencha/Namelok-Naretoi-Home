@@ -20,6 +20,9 @@ export type Backend = {
   removePrivate(path: string): Promise<void>
   uploadDocument(file: File, folder?: string): Promise<string>
   documentUrl(path: string, downloadName?: string): Promise<string>
+  removeDocument(path: string): Promise<void>
+  // Copy one of a child's private photos into the public website folder (for a published story)
+  publishPrivatePhoto(path: string): Promise<string>
   // Staff logins
   passwordSetup: "" | "invite" | "recovery"
   setPassword(password: string): Promise<void>

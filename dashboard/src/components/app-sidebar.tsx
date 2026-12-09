@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom"
 import {
-  BookOpenIcon, CalendarDaysIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
+  BookOpenIcon, CalendarDaysIcon, FolderOpenIcon, PiggyBankIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
   LayoutDashboardIcon, LogOutIcon, MessageSquareIcon, ReceiptIcon, SchoolIcon, Settings2Icon, UserPlusIcon, UsersIcon, type LucideIcon,
 } from "lucide-react"
 import {
@@ -12,11 +12,11 @@ import { useSession } from "@/lib/backend"
 const NAV: [string, [string, string, LucideIcon][]][] = [
   ["", [["/", "Dashboard", LayoutDashboardIcon], ["/calendar", "Calendar", CalendarDaysIcon]]],
   ["The Home", [["/children", "Children", UsersIcon]]],
-  ["Money", [["/donations", "Donations", HandHeartIcon], ["/donors", "Donors", HeartHandshakeIcon], ["/expenses", "Expenses", ReceiptIcon]]],
+  ["Money", [["/donations", "Donations", HandHeartIcon], ["/donors", "Donors", HeartHandshakeIcon], ["/expenses", "Expenses", ReceiptIcon], ["/budgets", "Budgets", PiggyBankIcon]]],
   ["People", [["/staff", "Staff", IdCardIcon], ["/messages", "Messages", MessageSquareIcon], ["/volunteers", "Volunteers", UserPlusIcon]]],
   ["Outreach", [["/outreach_visits", "School visits", SchoolIcon]]],
   ["Website", [["/stories", "Stories", BookOpenIcon], ["/gallery_photos", "Gallery", ImageIcon], ["/settings", "Stats & details", Settings2Icon]]],
-  ["Reports", [["/reports", "Reports", FileBarChartIcon]]],
+  ["Reports", [["/reports", "Reports", FileBarChartIcon], ["/documents", "Documents", FolderOpenIcon]]],
 ]
 
 export function AppSidebar() {
@@ -39,10 +39,10 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarSeparator />
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         {NAV.map(([group, items], i) => (
-          <SidebarGroup key={i} className="py-1">
-            {group && <SidebarGroupLabel className="text-sidebar-foreground/50">{group}</SidebarGroupLabel>}
+          <SidebarGroup key={i} className="py-0.5">
+            {group && <SidebarGroupLabel className="h-6 text-sidebar-foreground/50">{group}</SidebarGroupLabel>}
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map(([to, text, Icon]) => (
