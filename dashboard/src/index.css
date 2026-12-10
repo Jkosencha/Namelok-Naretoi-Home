@@ -51,9 +51,9 @@
 /* Namelok colours, matching the website: navy, a lighter navy and amber.
    Chart colours stay distinct for colour-blind readers in both themes. */
 :root {
-    --background: #eef2f6;
+    --background: #f6f8fb;
     --foreground: #1f2937;
-    --card: #ffffff;
+    --card: #e4edf6;
     --card-foreground: #1f2937;
     --popover: #ffffff;
     --popover-foreground: #1f2937;
@@ -74,7 +74,7 @@
     --chart-3: #cf8a1f;
     --chart-4: #cf4a57;
     --chart-5: #6b7586;
-    --radius: 0.75rem;
+    --radius: 0.36rem;
     --sidebar: #13324a;
     --sidebar-foreground: #e6eaf1;
     --sidebar-primary: #ffffff;
