@@ -15,6 +15,7 @@ export type Field = {
   pattern?: string
   default?: unknown
   optional?: boolean   // a number that may be left empty (saved as empty, not 0)
+  folder?: string      // where a private photo is stored (default: children)
 }
 export type Resource = {
   table: string
@@ -265,6 +266,18 @@ export const RESOURCES: Record<string, Resource> = {
       { name: "start_year", label: "Started (year)", type: "number", min: 1990, optional: true },
       { name: "end_year", label: "Finished, or expected to finish (year)", type: "number", min: 1990, optional: true },
       { name: "notes", label: "Notes", type: "textarea", rows: 2, help: "e.g. Sponsored by Wellspring, attachment at a newspaper" },
+    ],
+  },
+  board_members: {
+    table: "board_members", title: "Board", singular: "board member", order: "sort_order", ascending: true,
+    fields: [
+      { name: "full_name", label: "Full name", required: true },
+      { name: "role", label: "Role", help: "e.g. Chair, Treasurer, Secretary, Member" },
+      { name: "about", label: "About", type: "textarea", rows: 3, help: "A line or two for donors: their work and why they serve on the board." },
+      { name: "phone", label: "Phone (private)" },
+      { name: "email", label: "Email (private)", type: "email" },
+      { name: "photo_path", label: "Photo", type: "privateImage", folder: "organisation" },
+      { name: "sort_order", label: "Order", type: "number", help: "Lower numbers are listed first." },
     ],
   },
   calendar_events: {

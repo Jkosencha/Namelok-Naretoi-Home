@@ -19,6 +19,7 @@ import { DocumentsPage } from "@/pages/documents"
 import { DonorPage, DonorsPage } from "@/pages/donors"
 import { ExpensesPage } from "@/pages/expenses"
 import { MessagesPage } from "@/pages/messages"
+import { OrganisationPage } from "@/pages/organisation"
 import { Overview } from "@/pages/overview"
 import { ReportForm, ReportsList, ReportView } from "@/pages/reports"
 import { ResourcePage } from "@/pages/resource-page"
@@ -131,6 +132,7 @@ function Shell({ db, user }: { db: Backend; user: { email: string } }) {
                   <Route path="/budgets" element={<BudgetsPage />} />
                   <Route path="/budgets/:id" element={<BudgetPage />} />
                   <Route path="/documents" element={<DocumentsPage />} />
+                  <Route path="/organisation" element={<OrganisationPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/staff" element={<StaffPage />} />
                   <Route path="/outreach_visits" element={<VisitsPage />} />

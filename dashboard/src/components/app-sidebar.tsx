@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom"
 import {
-  BookOpenIcon, CalendarDaysIcon, FolderOpenIcon, PiggyBankIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
+  BookOpenIcon, Building2Icon, CalendarDaysIcon, FolderOpenIcon, PiggyBankIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
   LayoutDashboardIcon, LogOutIcon, MessageSquareIcon, ReceiptIcon, SchoolIcon, Settings2Icon, UserPlusIcon, UsersIcon, type LucideIcon,
 } from "lucide-react"
 import {
@@ -13,7 +13,7 @@ const NAV: [string, [string, string, LucideIcon][]][] = [
   ["", [["/", "Dashboard", LayoutDashboardIcon], ["/calendar", "Calendar", CalendarDaysIcon]]],
   ["The Home", [["/children", "Children", UsersIcon]]],
   ["Money", [["/donations", "Donations", HandHeartIcon], ["/donors", "Donors", HeartHandshakeIcon], ["/expenses", "Expenses", ReceiptIcon], ["/budgets", "Budgets", PiggyBankIcon]]],
-  ["People", [["/staff", "Staff", IdCardIcon], ["/messages", "Messages", MessageSquareIcon], ["/volunteers", "Volunteers", UserPlusIcon]]],
+  ["People", [["/organisation", "Organisation", Building2Icon], ["/staff", "Staff", IdCardIcon], ["/messages", "Messages", MessageSquareIcon], ["/volunteers", "Volunteers", UserPlusIcon]]],
   ["Outreach", [["/outreach_visits", "School visits", SchoolIcon]]],
   ["Website", [["/stories", "Stories", BookOpenIcon], ["/gallery_photos", "Gallery", ImageIcon], ["/settings", "Stats & details", Settings2Icon]]],
   ["Reports", [["/reports", "Reports", FileBarChartIcon], ["/documents", "Documents", FolderOpenIcon]]],

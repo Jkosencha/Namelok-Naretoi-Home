@@ -47,7 +47,7 @@ function ImageField({ field, value, onChange }: { field: Field; value: string; o
         if (file.size > 8 * 1024 * 1024) { toast.error("That photo is over 8 MB. Please choose a smaller one."); e.target.value = ""; return }
         setBusy(true)
         try {
-          onChange(field.type === "privateImage" ? await db.uploadPrivate(file, "children") : await db.uploadPublic(file))
+          onChange(field.type === "privateImage" ? await db.uploadPrivate(file, field.folder || "children") : await db.uploadPublic(file))
           toast.success("Photo uploaded")
         } catch (err) { toast.error("Upload failed: " + (err as Error).message) }
         setBusy(false)
