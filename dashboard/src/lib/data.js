@@ -62,6 +62,10 @@ export async function createSupabaseBackend() {
     async saveSetting(key, value) {
       check(await sb.from("site_settings").update({ value }).eq("key", key));
     },
+    // The organisation's private profile (Organisation page and pitch deck)
+    async saveProfile(key, value) {
+      check(await sb.from("org_profile").upsert({ key, value }, { onConflict: "key" }));
+    },
 
     // Public photos for the website
     async uploadPublic(file) {
@@ -222,6 +226,20 @@ export function createDemoBackend() {
     staff_documents: [],
     child_photos: [],
     child_courses: [],
+    org_profile: [
+      ["org_name", "Namelok Naretoi Home"], ["tagline", "Care, protection and opportunity for every child."], ["registration", "Demo CBO registration no. 0000"],
+      ["address", "Narok, Kenya"], ["website", "https://namelok-naretoi-home.netlify.app"],
+      ["mission", "Fostering a community where disabled children and rescued girls are given the opportunity to thrive and contribute, breaking barriers and promoting inclusivity and equality."],
+      ["vision", "Empowering disabled children and marginalized girls by providing comprehensive support for their successful integration and fulfillment into society as valued individuals."],
+      ["values", "Dignity · Inclusion · Protection · Education · Community"],
+      ["director_name", "Franciska"], ["director_title", "Founder and Director"],
+      ["director_bio", "Demo text: Franciska founded Namelok in 1991 after finding children with disabilities hidden at home in Maasai communities. She went house by house to reach them, and today leads the home, its programmes and its work with chiefs, schools and families across Narok."],
+      ["director_photo_path", ""],
+      ["funding_ask", "Demo text: We are looking for partners to sponsor 20 children's school fees next year (about KES 30,000 per child per year) and to fund medical care and rehabilitation."],
+    ].map(([key, value]) => ({ key, value, updated_at: stamp(5) })),
+    board_members: [
+      ["Demo Board Chair", "Chair", "Retired head teacher from Narok."], ["Demo Treasurer", "Treasurer", "Accountant."], ["Demo Secretary", "Secretary", "Community health worker."], ["Demo Member", "Member", "Pastor and community leader."],
+    ].map(([full_name, role, about], i) => ({ id: uid(), full_name, role, about, phone: "", email: "", photo_path: "", sort_order: i, created_at: stamp(100), updated_at: stamp(100) })),
     budgets: [],
     budget_lines: [],
     documents: [],
@@ -589,6 +607,11 @@ export function createDemoBackend() {
     async saveSetting(key, value) {
       await delay();
       tables.site_settings.find((s) => s.key === key).value = value;
+    },
+    async saveProfile(key, value) {
+      await delay();
+      const row = tables.org_profile.find((s) => s.key === key);
+      if (row) row.value = value; else tables.org_profile.push({ key, value, updated_at: new Date().toISOString() });
     },
     async uploadPublic(file) { return URL.createObjectURL(file); },
     async uploadPrivate(file) { return URL.createObjectURL(file); },

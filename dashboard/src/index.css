@@ -51,9 +51,9 @@
 /* Namelok colours, matching the website: navy, a lighter navy and amber.
    Chart colours stay distinct for colour-blind readers in both themes. */
 :root {
-    --background: #eef2f6;
+    --background: #f6f8fb;
     --foreground: #1f2937;
-    --card: #ffffff;
+    --card: #e4edf6;
     --card-foreground: #1f2937;
     --popover: #ffffff;
     --popover-foreground: #1f2937;
@@ -74,7 +74,7 @@
     --chart-3: #cf8a1f;
     --chart-4: #cf4a57;
     --chart-5: #6b7586;
-    --radius: 0.75rem;
+    --radius: 0.36rem;
     --sidebar: #13324a;
     --sidebar-foreground: #e6eaf1;
     --sidebar-primary: #ffffff;
@@ -139,4 +139,11 @@
   body * { visibility: hidden; }
   .report-doc, .report-doc * { visibility: visible; }
   .report-doc { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; }
+  /* Pitch deck: one 16:9 slide per page, edge to edge, in colour */
+  @page deck { size: 297mm 167.06mm; margin: 0; }
+  .pitch-deck { gap: 0 !important; }
+  .pitch-deck .pitch-tools, .pitch-deck .pitch-skip { display: none !important; }
+  .pitch-deck .pitch-entry { page: deck; break-after: page; width: 297mm; gap: 0 !important; }
+  .pitch-deck .pitch-entry > div { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .pitch-deck, .pitch-deck * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

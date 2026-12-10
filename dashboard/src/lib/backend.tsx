@@ -13,6 +13,7 @@ export type Backend = {
   update(table: string, id: string, row: Row): Promise<Row>
   remove(table: string, id: string): Promise<void>
   saveSetting(key: string, value: string): Promise<void>
+  saveProfile(key: string, value: string): Promise<void>
   uploadPublic(file: File): Promise<string>
   uploadPrivate(file: File, folder?: string): Promise<string>
   privateUrl(path: string): Promise<string>
