@@ -139,4 +139,11 @@
   body * { visibility: hidden; }
   .report-doc, .report-doc * { visibility: visible; }
   .report-doc { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; }
+  /* Pitch deck: one 16:9 slide per page, edge to edge, in colour */
+  @page deck { size: 297mm 167.06mm; margin: 0; }
+  .pitch-deck { gap: 0 !important; }
+  .pitch-deck .pitch-tools, .pitch-deck .pitch-skip { display: none !important; }
+  .pitch-deck .pitch-entry { page: deck; break-after: page; width: 297mm; gap: 0 !important; }
+  .pitch-deck .pitch-entry > div { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .pitch-deck, .pitch-deck * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

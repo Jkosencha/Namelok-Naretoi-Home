@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom"
 import {
-  BookOpenIcon, Building2Icon, CalendarDaysIcon, FolderOpenIcon, PiggyBankIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
+  BookOpenIcon, Building2Icon, CalendarDaysIcon, FolderOpenIcon, PiggyBankIcon, PresentationIcon, FileBarChartIcon, GlobeIcon, HandHeartIcon, IdCardIcon, HeartHandshakeIcon, ImageIcon,
   LayoutDashboardIcon, LogOutIcon, MessageSquareIcon, ReceiptIcon, SchoolIcon, Settings2Icon, UserPlusIcon, UsersIcon, type LucideIcon,
 } from "lucide-react"
 import {
@@ -16,7 +16,7 @@ const NAV: [string, [string, string, LucideIcon][]][] = [
   ["People", [["/organisation", "Organisation", Building2Icon], ["/staff", "Staff", IdCardIcon], ["/messages", "Messages", MessageSquareIcon], ["/volunteers", "Volunteers", UserPlusIcon]]],
   ["Outreach", [["/outreach_visits", "School visits", SchoolIcon]]],
   ["Website", [["/stories", "Stories", BookOpenIcon], ["/gallery_photos", "Gallery", ImageIcon], ["/settings", "Stats & details", Settings2Icon]]],
-  ["Reports", [["/reports", "Reports", FileBarChartIcon], ["/documents", "Documents", FolderOpenIcon]]],
+  ["Reports", [["/reports", "Reports", FileBarChartIcon], ["/documents", "Documents", FolderOpenIcon], ["/pitch", "Pitch deck", PresentationIcon]]],
 ]
 
 export function AppSidebar() {
