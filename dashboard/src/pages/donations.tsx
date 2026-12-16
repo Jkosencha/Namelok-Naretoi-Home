@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { DownloadIcon, PlusIcon, ReceiptIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -6,16 +6,23 @@ import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DonationDialog } from "@/components/donation-dialog"
 import { ExpenseDialog } from "@/components/expense-dialog"
+import { GiftsToConfirm } from "@/components/gifts"
 import { SearchBox } from "@/components/bits"
 import { ErrorNote, Loading, Page } from "@/components/page"
 import { SelectField } from "@/components/record-dialog"
-import { useTables } from "@/lib/backend"
+import { useDb, useTables } from "@/lib/backend"
 import { label, METHODS } from "@/lib/domain"
 import { cash, fmtDate, money, rate, type Row } from "@/lib/format"
 import { downloadCsv } from "@/lib/funds"
 
 export function DonationsPage() {
+  const db = useDb()
   const { data, error, reload } = useTables(["donations", "donors", "expenses"], { donations: { order: "received_on" } })
+  // Gifts sent from the website's Donate page (loaded on their own, so this page still works
+  // before the database update that adds them)
+  const [notices, setNotices] = useState<Row[]>([])
+  const loadNotices = useCallback(() => db.list("gift_notices").then(setNotices, () => setNotices([])), [db])
+  useEffect(() => { loadNotices() }, [loadNotices])
   const [q, setQ] = useState(""), [year, setYear] = useState(String(new Date().getFullYear())), [cur, setCur] = useState("")
   const [dialog, setDialog] = useState<{ open: boolean; row: Row | null }>({ open: false, row: null })
   const [spend, setSpend] = useState<Row | null>(null)
@@ -40,7 +47,8 @@ export function DonationsPage() {
   return (
     <Page title="Donations"
       actions={<><Button variant="outline" onClick={csv} disabled={!shown.length}><DownloadIcon /> Download</Button><Button onClick={() => setDialog({ open: true, row: null })}><PlusIcon /> Record donation</Button></>}>
-      {error ? <ErrorNote message={error} /> : !data ? <Loading /> : (
+      {error ? <ErrorNote message={error} /> : !data ? <Loading /> : (<>
+        <GiftsToConfirm notices={notices} donations={rows} onChanged={() => { loadNotices(); reload() }} />
         <Card className="gap-0 py-0">
           <div className="flex flex-wrap items-center gap-3 border-b p-3">
             <SearchBox value={q} onChange={setQ} placeholder="Search donor, purpose, reference…" />
@@ -76,7 +84,7 @@ export function DonationsPage() {
             </TableBody>
           </Table>
         </Card>
-      )}
+      </>)}
       <ExpenseDialog open={!!spend} onOpenChange={(o) => !o && setSpend(null)} donorId={spend?.donor_id || undefined} donationId={spend?.id} onSaved={reload} />
       <DonationDialog open={dialog.open} row={dialog.row} onOpenChange={(o) => setDialog((x) => ({ ...x, open: o }))} onSaved={reload} />
     </Page>

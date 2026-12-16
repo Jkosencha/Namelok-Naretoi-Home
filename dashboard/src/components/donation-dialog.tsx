@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { ThankYouButton } from "@/components/gifts"
 import { SearchSelect } from "@/components/pickers"
 import { SelectField } from "@/components/record-dialog"
 import { useDb } from "@/lib/backend"
@@ -155,7 +156,8 @@ export function DonationDialog({ open, onOpenChange, row, donorId, onSaved }: {
 
             {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
             <DialogFooter className="gap-2 sm:justify-between">
-              {row ? <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirm(true)}><Trash2Icon /> Delete</Button> : <span />}
+              {row ? <div className="flex flex-wrap gap-2"><Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirm(true)}><Trash2Icon /> Delete</Button>
+                <ThankYouButton donation={row} onSent={onSaved} /></div> : <span />}
               <div className="flex gap-2"><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</Button></div>
             </DialogFooter>
           </form>
