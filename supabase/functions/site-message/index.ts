@@ -29,7 +29,7 @@ const smtp = (o: { auth: { user: string; pass: string } }) => {
   return nodemailer.createTransport({ host: Deno.env.get("SMTP_HOST") || "smtp.gmail.com", port, secure: port === 465, ...o });
 };
 
-const SITE = "https://namelok-naretoi-home.netlify.app";
+const SITE = "https://nameloknaretoihome.org";
 const ALLOWED = [/^https:\/\/namelok-naretoi-home\.netlify\.app$/, /^https:\/\/[a-z0-9-]+--namelok-naretoi-home\.netlify\.app$/,
   /^https:\/\/(www\.)?nameloknaretoi(home)?\.(org|or\.ke)$/, /^http:\/\/localhost(:\d+)?$/];
 const PHONE = "0722 537 380";

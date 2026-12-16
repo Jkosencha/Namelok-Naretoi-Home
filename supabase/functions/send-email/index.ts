@@ -48,7 +48,7 @@ function letter(paragraphs: string[], footer = `Namelok Naretoi Home · Narok, K
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") ?? "";
   const cors: Record<string, string> = {
-    "Access-Control-Allow-Origin": ALLOWED.some((re) => re.test(origin)) ? origin : "https://namelok-naretoi-home.netlify.app",
+    "Access-Control-Allow-Origin": ALLOWED.some((re) => re.test(origin)) ? origin : "https://nameloknaretoihome.org",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",

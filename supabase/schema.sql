@@ -848,7 +848,7 @@ insert into public.org_profile (key, value) values
   ('tagline', 'Care, protection and opportunity for every child.'),
   ('registration', ''),
   ('address', 'Narok, Kenya'),
-  ('website', 'https://namelok-naretoi-home.netlify.app'),
+  ('website', 'https://nameloknaretoihome.org'),
   ('mission', 'Fostering a community where disabled children and rescued girls are given the opportunity to thrive and contribute, breaking barriers and promoting inclusivity and equality.'),
   ('vision', 'Empowering disabled children and marginalized girls by providing comprehensive support for their successful integration and fulfillment into society as valued individuals.'),
   ('values', ''),

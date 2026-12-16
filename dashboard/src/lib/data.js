@@ -243,7 +243,7 @@ export function createDemoBackend() {
     child_courses: [],
     org_profile: [
       ["org_name", "Namelok Naretoi Home"], ["tagline", "Care, protection and opportunity for every child."], ["registration", "Demo CBO registration no. 0000"],
-      ["address", "Narok, Kenya"], ["website", "https://namelok-naretoi-home.netlify.app"],
+      ["address", "Narok, Kenya"], ["website", "https://nameloknaretoihome.org"],
       ["mission", "Fostering a community where disabled children and rescued girls are given the opportunity to thrive and contribute, breaking barriers and promoting inclusivity and equality."],
       ["vision", "Empowering disabled children and marginalized girls by providing comprehensive support for their successful integration and fulfillment into society as valued individuals."],
       ["values", "Dignity · Inclusion · Protection · Education · Community"],

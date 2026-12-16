@@ -59,7 +59,7 @@ Everyone after that is invited from the dashboard (step 6).
 Inviting needs Supabase's secret key, which never goes in the website, so it runs as a small function on Supabase:
 
 1. **Edge Functions → Deploy a new function → Via editor.** Name it `invite-staff`, paste `supabase/functions/invite-staff/index.ts`, and click **Deploy**.
-2. **Authentication → URL Configuration → Redirect URLs:** add the dashboard's address, for example `https://namelok-naretoi-home.netlify.app/admin/`.
+2. **Authentication → URL Configuration → Redirect URLs:** add the dashboard's address, for example `https://nameloknaretoihome.org/admin/`.
 
 Then, in the dashboard: **Staff → open the person → Invite to the dashboard.** They get an email to set their password. **Remove access** on the same page takes it away again.
 
