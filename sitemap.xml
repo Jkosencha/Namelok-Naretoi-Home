@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The public pages, for search engines. Stories added in the dashboard are found through the Stories page. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://nameloknaretoihome.org/</loc></url>
+  <url><loc>https://nameloknaretoihome.org/about.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/services.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/stories.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/gallery.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/donate.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/contact.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/Stories/story1.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/Stories/story2.html</loc></url>
+  <url><loc>https://nameloknaretoihome.org/Stories/story3.html</loc></url>
+</urlset>

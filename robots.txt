@@ -1,0 +1,5 @@
+# Search engines may list the whole website, except the staff dashboard
+User-agent: *
+Disallow: /admin/
+
+Sitemap: https://nameloknaretoihome.org/sitemap.xml
