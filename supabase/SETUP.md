@@ -63,6 +63,25 @@ Inviting needs Supabase's secret key, which never goes in the website, so it run
 
 Then, in the dashboard: **Staff → open the person → Invite to the dashboard.** They get an email to set their password. **Remove access** on the same page takes it away again.
 
+## 7. Emails: alerts, auto-replies, replies and thank-yous
+
+Emails are sent from a Gmail account through two small functions on Supabase:
+
+- `site-message`: when someone uses the Contact or Donate page, it saves the message or gift, emails Namelok's inbox (the **Email address** in Stats & details), and sends the person a short "we received it" email.
+- `send-email`: lets admins reply to messages from **Messages → Reply**, and email donors a thank-you with a receipt (**Donations → Confirm**, or **Send thank-you** on a donation).
+
+Until this is set up, the website still saves every message and gift to the dashboard; only the emails are missing.
+
+1. **Make a Gmail app password.** Sign in to the Gmail account that will send the emails. Go to <https://myaccount.google.com/security>, turn on **2-Step Verification** if it's off, then open <https://myaccount.google.com/apppasswords>, name it `Namelok website`, and click **Create**. Copy the 16-letter password. (It only works for sending mail; it can't be used to sign in to the account.)
+2. **Supabase → Edge Functions → Secrets.** Add:
+   - `GMAIL_USER`: the Gmail address, e.g. `namelok...@gmail.com`
+   - `GMAIL_APP_PASSWORD`: the 16-letter app password
+3. **Edge Functions → Deploy a new function → Via editor.** Name it `site-message`, paste `supabase/functions/site-message/index.ts`, and click **Deploy**. Then open the function's **Details** and turn **off** "Verify JWT" (website visitors have no login), and **Save**.
+4. **Deploy another function** named `send-email` with `supabase/functions/send-email/index.ts`. Leave "Verify JWT" **on**.
+5. Test it: send a message from the website's Contact page with your own email. Namelok's inbox gets the message and you get the "we received your message" email. Then reply to it from **Messages** on the dashboard.
+
+Later, with Namelok's own domain: add secrets `SMTP_HOST` (and `SMTP_PORT` if it isn't 465) for the new email provider, and change `GMAIL_USER` / `GMAIL_APP_PASSWORD` to that mailbox's login. Nothing else changes.
+
 ## Updating a database that's already in use
 
 New features come with a file in `supabase/updates/`. Run each new one once, oldest first, in **SQL Editor**.
@@ -77,6 +96,8 @@ New features come with a file in `supabase/updates/`. Run each new one once, old
 | Published stories, gallery photos, stats, contact & payment details | Read only | Full access |
 | Draft stories, hidden photos | Hidden | Full access |
 | Contact form | Can send a message, can't read any | Full access |
+| Donate form ("I've sent my gift") | Can send a gift notice, can't read any | Full access |
+| Replies sent from Messages | No access | Full access |
 | Children, timelines, donations, donors, volunteers, school visits, items | No access | Full access |
 | Children's photos (private storage) | No access | Viewable through 5-minute links |
 
