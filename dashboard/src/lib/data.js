@@ -179,7 +179,7 @@ export function createDemoBackend() {
       ["children_supported", "350", "Children supported"],
       ["girls_rescued", "50", "Girls rescued"],
       ["phone", "0722 537 380", "Phone number"],
-      ["email", "jenniferkosencha@gmail.com", "Email address"],
+      ["email", "nameloknaretoi@gmail.com", "Email address"],
       ["mpesa_paybill", "", "M-Pesa paybill number"],
       ["mpesa_account", "", "M-Pesa account number"],
       ["bank_name", "", "KES bank name"],
