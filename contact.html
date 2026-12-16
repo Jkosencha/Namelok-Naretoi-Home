@@ -134,6 +134,7 @@
         .ct-foot { flex-direction: column-reverse; align-items: stretch; }
         .ct-submit { justify-content: center; }
       }
+      .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     </style>
   </head>
 
@@ -189,6 +190,8 @@
                 </div>
               </div>
               <div class="ct-field full"><label for="contactMessage">How can we help?</label><textarea id="contactMessage" placeholder="Tell us more…"></textarea></div>
+              <!-- Left empty by people; robots fill it in, and their messages are dropped -->
+              <div class="hp-field" aria-hidden="true"><label for="ctWebsite">Website</label><input type="text" id="ctWebsite" tabindex="-1" autocomplete="off" /></div>
             </div>
             <div class="ct-foot">
               <button class="ct-submit" type="button" onclick="handleContactSubmit()">
@@ -244,7 +247,7 @@
     </div>
 
     <script defer src="js/supabase-config.js?v=1"></script>
-    <script defer src="js/site-data.js?v=6"></script>
+    <script defer src="js/site-data.js?v=7"></script>
     <script defer src="js/index.js?v=19"></script>
 
     <script>
@@ -310,19 +313,19 @@
         if (!first || !email || !message) return fail('Please fill in your first name, email and message.');
         if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Please check your email address.');
         const sorry = 'Sorry, your message could not be sent. Please call us on 0722 537 380.';
-        // Saved to the dashboard's Messages (js/site-data.js)
+        // Saved to the dashboard's Messages and emailed to the team (js/site-data.js)
         if (!window.NamelokSite) return fail(sorry);
         const btn = document.querySelector('.ct-submit');
         btn.disabled = true;
         try {
           await window.NamelokSite.sendMessage({
-            first_name: first.slice(0, 100), last_name: last.slice(0, 100), email: email.slice(0, 200),
-            message: (phone ? `Phone: ${phone}\n\n` : '') + message.slice(0, 4800),
+            first_name: first.slice(0, 100), last_name: last.slice(0, 100), email: email.slice(0, 200), phone: phone.slice(0, 40),
+            message: message.slice(0, 4800), website: document.getElementById('ctWebsite').value,
             reason: reasonEl.selectedIndex > 0 ? reasonEl.options[reasonEl.selectedIndex].text : '',
           });
         } catch (err) {
           btn.disabled = false;
-          return fail(sorry);
+          return fail(err.shown ? err.message : sorry);
         }
         document.getElementById('contactFormInner').style.display = 'none';
         document.getElementById('successMsg').style.display = 'block';

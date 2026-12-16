@@ -9,9 +9,13 @@ import { useDb, useTables } from "@/lib/backend"
 
 const GROUPS: [string, string, string[]][] = [
   ["Numbers on the website", "Years of service count from the year founded.", ["founded_year", "children_supported", "girls_rescued"]],
-  ["Contact details", "Shown across the website.", ["phone", "email"]],
-  ["Donation details", "Each way of giving appears on the Donate page once its details are filled in.",
-    ["mpesa_paybill", "mpesa_account", "paypal_email", "bank_name", "bank_account_name", "bank_account_number", "bank_branch", "bank_swift"]],
+  ["Contact details", "Shown across the website. New messages and gifts from the website are emailed to this address.", ["phone", "email"]],
+  ["M-Pesa", "For gifts in Kenya shillings. Shown on the Donate page once the paybill is filled in.", ["mpesa_paybill", "mpesa_account"]],
+  ["Bank account in Kenya shillings", "Shown to donors giving in KES, once the bank and account number are filled in.",
+    ["bank_name", "bank_account_name", "bank_account_number", "bank_branch", "bank_swift"]],
+  ["Bank account in US dollars", "Shown to donors giving in USD, once the bank and account number are filled in.",
+    ["usd_bank_name", "usd_bank_account_name", "usd_bank_account_number", "usd_bank_branch", "usd_bank_swift"]],
+  ["PayPal", "Shown for both currencies once filled in.", ["paypal_email"]],
 ]
 
 export function SettingsPage() {
@@ -34,7 +38,7 @@ export function SettingsPage() {
     <Page title="Stats & details" actions={<Button onClick={save} disabled={!data || saving}>{saving ? "Saving…" : "Save changes"}</Button>}>
       {error ? <ErrorNote message={error} /> : !data ? <Loading /> : (
         <div className="grid max-w-3xl gap-5">
-          {GROUPS.map(([title, help, keys]) => (
+          {GROUPS.filter(([, , keys]) => keys.some((k) => byKey[k])).map(([title, help, keys]) => (
             <Card key={title}>
               <CardHeader><CardTitle>{title}</CardTitle><CardDescription>{help}</CardDescription></CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">

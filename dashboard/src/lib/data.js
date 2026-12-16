@@ -131,14 +131,24 @@ export async function createSupabaseBackend() {
     async removeAccess(userId) {
       return callStaffFunction({ action: "remove", user_id: userId });
     },
+    async confirmGift(noticeId, amountKes, rate, receivedOn, purpose) {
+      const { data, error } = await sb.rpc("confirm_gift", { p_notice: noticeId, p_amount: amountKes, p_rate: rate, p_received_on: receivedOn, p_purpose: purpose });
+      if (error) throw new Error(error.message);
+      return data;
+    },
+    // Replies and thank-you emails run on Supabase (supabase/functions/send-email), which holds the email login
+    async sendEmail(body) {
+      await callFunction("send-email", body);
+    },
   };
 
-  async function callStaffFunction(body) {
-    const { data, error } = await sb.functions.invoke("invite-staff", { body });
+  function callStaffFunction(body) { return callFunction("invite-staff", body); }
+  async function callFunction(name, body) {
+    const { data, error } = await sb.functions.invoke(name, { body });
     if (error) {
       let message = error.message;
       try { message = (await error.context.json()).error || message; } catch {}
-      if (/Failed to send a request|not found|404/i.test(message)) message = "The invite-staff function isn't set up in Supabase yet. See supabase/functions/invite-staff/index.ts.";
+      if (/Failed to send a request|not found|404/i.test(message)) message = `The ${name} function isn't set up in Supabase yet. See supabase/SETUP.md.`;
       throw new Error(message);
     }
     return data;
@@ -172,11 +182,16 @@ export function createDemoBackend() {
       ["email", "jenniferkosencha@gmail.com", "Email address"],
       ["mpesa_paybill", "", "M-Pesa paybill number"],
       ["mpesa_account", "", "M-Pesa account number"],
-      ["bank_name", "", "Bank name"],
-      ["bank_account_name", "", "Bank account name"],
-      ["bank_account_number", "", "Bank account number"],
-      ["bank_branch", "", "Bank branch"],
-      ["bank_swift", "", "Bank SWIFT code (for donors abroad)"],
+      ["bank_name", "", "KES bank name"],
+      ["bank_account_name", "", "KES account name"],
+      ["bank_account_number", "", "KES account number"],
+      ["bank_branch", "", "KES bank branch"],
+      ["bank_swift", "", "KES bank SWIFT code"],
+      ["usd_bank_name", "", "USD bank name"],
+      ["usd_bank_account_name", "", "USD account name"],
+      ["usd_bank_account_number", "", "USD account number"],
+      ["usd_bank_branch", "", "USD bank branch"],
+      ["usd_bank_swift", "", "USD bank SWIFT code"],
       ["paypal_email", "", "PayPal email"],
     ].map(([key, value, label]) => ({ key, value, label, updated_at: stamp(3) })),
     stories: [
@@ -228,7 +243,7 @@ export function createDemoBackend() {
     child_courses: [],
     org_profile: [
       ["org_name", "Namelok Naretoi Home"], ["tagline", "Care, protection and opportunity for every child."], ["registration", "Demo CBO registration no. 0000"],
-      ["address", "Narok, Kenya"], ["website", "https://namelok-naretoi-home.netlify.app"],
+      ["address", "Narok, Kenya"], ["website", "https://nameloknaretoihome.org"],
       ["mission", "Fostering a community where disabled children and rescued girls are given the opportunity to thrive and contribute, breaking barriers and promoting inclusivity and equality."],
       ["vision", "Empowering disabled children and marginalized girls by providing comprehensive support for their successful integration and fulfillment into society as valued individuals."],
       ["values", "Dignity · Inclusion · Protection · Education · Community"],
@@ -528,6 +543,13 @@ export function createDemoBackend() {
   const storyChild = tables.children.find((c) => c.category === "rescued_girl" && c.status !== "in_care") || tables.children[4];
   Object.assign(tables.stories[0], { child_id: storyChild.id });
 
+  // Gifts donors said they sent from the website, waiting to be confirmed, and replies sent from Messages
+  tables.gift_notices = [
+    { id: uid(), name: "Grace Demo", email: "grace@example.com", amount: 2500, currency: "KES", method: "mpesa", reference: "QGH7K3L4PX", status: "pending", donation_id: null, created_at: stamp(0.2), updated_at: stamp(0.2) },
+    { id: uid(), name: "Demo Family Trust", email: "trust@example.com", amount: 250, currency: "USD", method: "bank", reference: "", status: "pending", donation_id: null, created_at: stamp(2), updated_at: stamp(2) },
+  ];
+  tables.message_replies = [];
+
   const copy = (x) => JSON.parse(JSON.stringify(x));
   // The same automatic links the database makes (supabase/updates/2026-11-09b-connections-and-security.sql)
   const anonymous = (n) => !String(n || "").trim() || ["anonymous", "anon", "well-wisher", "well wisher", "unknown"].includes(String(n).trim().toLowerCase());
@@ -636,6 +658,37 @@ export function createDemoBackend() {
     async removeAccess(userId) {
       await delay();
       tables.admins = tables.admins.filter((a) => a.user_id !== userId);
+    },
+    // The same steps as confirm_gift() in the database
+    async confirmGift(noticeId, amountKes, rate, receivedOn, purpose) {
+      await delay();
+      const n = tables.gift_notices.find((g) => g.id === noticeId);
+      if (!n) throw new Error("This gift could not be found.");
+      if (n.status === "confirmed") throw new Error("This gift is already confirmed.");
+      const byEmail = tables.donors.find((d) => d.email && d.email.trim().toLowerCase() === n.email.trim().toLowerCase());
+      const foreign = n.currency !== "KES";
+      const row = links("donations", { id: uid(), created_at: new Date().toISOString(), donor_id: byEmail?.id || null, donor_name: n.name, amount: amountKes, currency: n.currency,
+        original_amount: foreign ? n.amount : null, exchange_rate: foreign ? rate : null, method: n.method, reference: n.reference, received_on: receivedOn, purpose: purpose || "",
+        notes: "Sent from the website's Donate page", thanked_at: null });
+      tables.donations.push(row);
+      const donor = tables.donors.find((d) => d.id === row.donor_id);
+      if (donor && !donor.email) donor.email = n.email;
+      Object.assign(n, { status: "confirmed", donation_id: row.id });
+      return row.id;
+    },
+    // Demo: nothing is emailed, but the dashboard updates as if it had been
+    async sendEmail(body) {
+      await delay();
+      if (body.action === "reply") {
+        tables.message_replies.push({ id: uid(), message_id: body.message_id, subject: body.subject, body: body.body, sent_by: null, created_at: new Date().toISOString() });
+        const m = tables.contact_messages.find((x) => x.id === body.message_id);
+        if (m) m.status = "replied";
+      } else if (body.action === "thanks") {
+        const d = tables.donations.find((x) => x.id === body.donation_id);
+        const email = tables.donors.find((x) => x.id === d?.donor_id)?.email || tables.gift_notices.find((g) => g.donation_id === d?.id)?.email;
+        if (!email) throw new Error("There's no email address for this donor. Add one on their donor page first.");
+        d.thanked_at = new Date().toISOString();
+      }
     },
   };
 }

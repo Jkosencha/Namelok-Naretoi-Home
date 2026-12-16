@@ -30,6 +30,10 @@ export type Backend = {
   sendPasswordReset(email: string): Promise<void>
   inviteStaff(email: string, staffId?: string): Promise<{ ok: boolean; user_id?: string }>
   removeAccess(userId: string): Promise<void>
+  // A gift sent from the website's Donate page, recorded as a donation in one step (returns its id)
+  confirmGift(noticeId: string, amountKes: number, rate: number | null, receivedOn: string, purpose: string): Promise<string>
+  // Emails from the dashboard (supabase/functions/send-email)
+  sendEmail(body: { action: "reply"; message_id: string; subject: string; body: string } | { action: "thanks"; donation_id: string }): Promise<void>
 }
 
 type Session = { db: Backend; user: { email: string }; configured: boolean }

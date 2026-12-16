@@ -114,6 +114,7 @@
         .dn-actions { padding: 22px 16px 26px; }
         .dn-actions > * { min-width: 0; flex: 1; padding: 14px 10px; white-space: normal; font-size: 0.76rem; letter-spacing: 0.06em; }
       }
+      .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     </style>
     <title>Donate | Namelok Naretoi Home</title>
   </head>
@@ -167,6 +168,7 @@
               <div class="dn-field"><label for="donorName">Full name</label><input type="text" id="donorName" placeholder="Your full name" autocomplete="name" /></div>
               <div class="dn-field"><label for="donorEmail">Email address</label><input type="email" id="donorEmail" placeholder="you@example.com" autocomplete="email" /></div>
               <p class="dn-note">So we can thank you and confirm your gift has arrived.</p>
+              <div class="hp-field" aria-hidden="true"><label for="dnWebsite">Website</label><input type="text" id="dnWebsite" tabindex="-1" autocomplete="off" /></div>
             </div>
 
             <div>
@@ -202,11 +204,12 @@
 
               <div class="pay-panel" id="panel-bank">
                 <div class="bank-info">
-                  <p><strong>Bank:</strong> <span data-setting="bank_name"></span></p>
-                  <p><strong>Account Name:</strong> <span data-setting="bank_account_name"></span></p>
-                  <p><strong>Account Number:</strong> <span data-setting="bank_account_number"></span></p>
-                  <p id="bankBranchLine"><strong>Branch:</strong> <span data-setting="bank_branch"></span></p>
-                  <p id="bankSwiftLine"><strong>SWIFT code</strong> (from abroad): <span data-setting="bank_swift"></span></p>
+                  <p><strong>Bank:</strong> <span data-bank="name"></span></p>
+                  <p><strong>Account Name:</strong> <span data-bank="account_name"></span></p>
+                  <p><strong>Account Number:</strong> <span data-bank="account_number"></span></p>
+                  <p id="bankCurrencyLine"><strong>Account currency:</strong> <span id="bankCurrency">KES</span></p>
+                  <p id="bankBranchLine"><strong>Branch:</strong> <span data-bank="branch"></span></p>
+                  <p id="bankSwiftLine"><strong>SWIFT code</strong> (from abroad): <span data-bank="swift"></span></p>
                   <p class="pay-warning">We will never change our bank details by email or WhatsApp. If you are unsure, call <a href="tel:+254722537380" data-setting="phone">0722 537 380</a> before sending.</p>
                 </div>
               </div>
@@ -253,7 +256,7 @@
     </div>
 
     <script defer src="js/supabase-config.js?v=1"></script>
-    <script defer src="js/site-data.js?v=6"></script>
+    <script defer src="js/site-data.js?v=7"></script>
     <script defer src="js/index.js?v=19"></script>
 
     <script>
@@ -262,7 +265,7 @@
         KES: [[500, 'stationery for one child'], [1000, 'a week of meals'], [5000, 'a month of support']],
         USD: [[10], [25], [50]],
       };
-      let currency = 'KES', selectedAmount = 1000, ready = {};
+      let currency = 'KES', selectedAmount = 1000, settings = {};
       const fmt = (n) => `${currency} ${Number(n).toLocaleString()}`;
 
       function drawPresets() {
@@ -307,15 +310,27 @@
         document.getElementById('panel-' + type).classList.add('visible');
       }
 
+      // Kenya shillings go to the KES account (bank_*), US dollars to the USD account (usd_bank_*)
+      const bankKey = (k) => (currency === 'USD' ? 'usd_bank_' : 'bank_') + k;
+      function fillBank() {
+        document.querySelectorAll('[data-bank]').forEach((el) => (el.textContent = settings[bankKey(el.dataset.bank)] || ''));
+        document.getElementById('bankCurrency').textContent = currency;
+        document.getElementById('bankBranchLine').hidden = !settings[bankKey('branch')];
+        document.getElementById('bankSwiftLine').hidden = !settings[bankKey('swift')];
+      }
+
       // Show a payment method only when its real details are set on the dashboard
       // (and only methods that take the chosen currency)
       function showMethods() {
-        const usable = (m) => ready[m] && !(currency === 'USD' && m === 'mpesa');
+        const ready = { mpesa: currency === 'KES' && !!settings.mpesa_paybill, paypal: !!settings.paypal_email,
+                        bank: !!(settings[bankKey('name')] && settings[bankKey('account_number')]) };
+        fillBank();
+        const usable = (m) => ready[m];
         const tabs = [...document.querySelectorAll('.pay-tab')];
         tabs.forEach(t => (t.hidden = !usable(t.dataset.method)));
         const current = tabs.find(t => !t.hidden && t.classList.contains('active'));
         const first = current || tabs.find(t => !t.hidden);
-        document.getElementById('fallbackTitle').textContent = currency === 'USD' && ready.mpesa
+        document.getElementById('fallbackTitle').textContent = currency === 'USD' && settings.mpesa_paybill
           ? 'Giving in US dollars? Our bank and PayPal details are being set up.' : 'Our online giving details are being set up.';
         document.querySelectorAll('.pay-ready').forEach(el => (el.hidden = !first));
         document.querySelectorAll('.pay-setup').forEach(el => (el.hidden = !!first));
@@ -324,11 +339,8 @@
         if (first) selectPayment(first.dataset.method, first);
       }
       document.addEventListener('namelok:settings', (e) => {
-        const s = e.detail;
-        ready = { mpesa: !!s.mpesa_paybill, paypal: !!s.paypal_email, bank: !!(s.bank_name && s.bank_account_number) };
-        document.getElementById('mpesaAccountLine').hidden = !s.mpesa_account;
-        document.getElementById('bankBranchLine').hidden = !s.bank_branch;
-        document.getElementById('bankSwiftLine').hidden = !s.bank_swift;
+        settings = e.detail;
+        document.getElementById('mpesaAccountLine').hidden = !settings.mpesa_account;
         showMethods();
       });
 
@@ -340,24 +352,24 @@
         const name = document.getElementById('donorName').value.trim();
         const email = document.getElementById('donorEmail').value.trim();
         const finalAmount = selectedAmount === 0 ? parseInt(document.getElementById('customAmount').value) : selectedAmount;
-        const method = document.querySelector('.pay-tab.active')?.textContent.trim() || '';
+        const method = document.querySelector('.pay-tab.active')?.dataset.method || '';
         const code = document.getElementById('mpesaCode').value.trim();
         if (!name || !email) return fail('Please fill in your name and email.');
         if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Please check your email address.');
         if (!finalAmount || finalAmount < 1) return fail('Please enter a valid donation amount.');
         if (!window.NamelokSite) return fail('We could not send this right now. Please call 0722 537 380 to let us know about your gift.');
-        const [first, ...rest] = name.split(/\s+/);
         const button = document.querySelector('.dn-send');
         button.disabled = true;
         try {
-          await window.NamelokSite.sendMessage({
-            first_name: first.slice(0, 100), last_name: rest.join(' ').slice(0, 100), email: email.slice(0, 200), reason: 'Donation',
-            message: `Donation sent: ${fmt(finalAmount)} by ${method}${code ? `, M-Pesa code ${code}` : ''}. Please check it has arrived, then record it under Donations.`,
+          // Saved under Donations → To confirm on the dashboard, and the team is emailed (js/site-data.js)
+          await window.NamelokSite.sendGift({
+            name: name.slice(0, 200), email: email.slice(0, 200), amount: finalAmount, currency, method,
+            reference: method === 'mpesa' ? code.slice(0, 100) : '', website: document.getElementById('dnWebsite').value,
           });
           document.getElementById('donateFormInner').style.display = 'none';
           document.getElementById('successDonate').style.display = 'block';
         } catch (err) {
-          fail('We could not send this right now. Please call 0722 537 380 to let us know about your gift.');
+          fail(err.shown ? err.message : 'We could not send this right now. Please call 0722 537 380 to let us know about your gift.');
         }
         button.disabled = false;
       }
