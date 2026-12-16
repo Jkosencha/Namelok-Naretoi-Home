@@ -131,14 +131,53 @@
     document.querySelector(".g-filter.is-active")?.click(); // re-apply the current filter
   }
 
-  // ── Contact form: lets contact.html send real messages ──
+  // ── Contact and Donate forms ──
+  // Sent through the "site-message" function on Supabase, which saves them and emails Namelok's
+  // inbox and the sender. If the function isn't set up or can't be reached, they are saved
+  // straight to the database instead (no emails), so nothing is lost.
+  const insert = (table, row) =>
+    fetch(`${cfg.url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { ...AUTH, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(row),
+    }).then((r) => { if (!r.ok) throw new Error("Could not be sent (" + r.status + ")"); });
+  // true = saved and emailed; false = try the direct way; throws when the visitor must fix something
+  const viaFunction = (body) =>
+    fetch(`${cfg.url}/functions/v1/site-message`, {
+      method: "POST",
+      headers: { ...AUTH, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(async (r) => {
+      if (r.ok) return true;
+      const e = await r.json().catch(() => ({}));
+      if ((r.status === 400 || r.status === 429) && e.error) throw Object.assign(new Error(e.error), { shown: true });
+      return false;
+    }, () => false);
+  const withPhone = (m) => (m.phone ? `Phone: ${m.phone}\n\n` : "") + m.message;
+
   window.NamelokSite = {
-    sendMessage(msg) {
-      return fetch(`${cfg.url}/rest/v1/contact_messages`, {
-        method: "POST",
-        headers: { ...AUTH, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify(msg),
-      }).then((r) => { if (!r.ok) throw new Error("Message could not be sent (" + r.status + ")"); });
+    // { first_name, last_name, email, phone, reason, message, website }
+    async sendMessage(m) {
+      if (await viaFunction({ kind: "message", ...m })) return;
+      if (m.website) return;
+      await insert("contact_messages", { first_name: m.first_name, last_name: m.last_name, email: m.email, reason: m.reason, message: withPhone(m) });
+    },
+    // { name, email, amount, currency, method, reference, website }
+    async sendGift(g) {
+      if (await viaFunction({ kind: "gift", ...g })) return;
+      if (g.website) return;
+      const { name, email, amount, currency, method, reference } = g;
+      try {
+        await insert("gift_notices", { name, email, amount, currency, method, reference });
+      } catch {
+        // Before the database update that adds gifts to confirm: tell the team in Messages
+        const [first, ...rest] = name.split(/\s+/);
+        const how = { mpesa: "M-Pesa", bank: "Bank Transfer", paypal: "PayPal" }[method] || method;
+        await insert("contact_messages", {
+          first_name: first.slice(0, 100), last_name: rest.join(" ").slice(0, 100), email, reason: "Donation",
+          message: `Donation sent: ${currency} ${Number(amount).toLocaleString()} by ${how}${reference ? `, M-Pesa code ${reference}` : ""}. Please check it has arrived, then record it under Donations.`,
+        });
+      }
     },
   };
 
