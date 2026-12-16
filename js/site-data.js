@@ -61,7 +61,7 @@
   // ── Stories ──
   function storyCard(s) {
     return `<article class="story-card">
-      <img src="${esc(img(s.image_url))}" alt="" loading="lazy" />
+      <img src="${esc(img(s.image_url))}" alt="${esc(s.title)}" loading="lazy" />
       <div class="story-card-body">
         <span class="story-card-tag">${tag(s)[0]}</span>
         <h3>${esc(s.title)}</h3>
@@ -73,7 +73,7 @@
   function storyTile(s) {
     const [label, cls] = tag(s);
     return `<article class="story-tile">
-      <a href="${storyUrl(s)}" class="story-tile-img"><img src="${esc(img(s.image_url))}" alt="" loading="lazy" /></a>
+      <a href="${storyUrl(s)}" class="story-tile-img"><img src="${esc(img(s.image_url))}" alt="${esc(s.title)}" loading="lazy" /></a>
       <div class="story-tile-body">
         <div class="story-tile-meta"><span class="story-tag ${cls}">${label}</span><span>${esc(who(s))}</span></div>
         <h3>${esc(s.title)}</h3>
@@ -92,7 +92,7 @@
     if (feat) {
       const [label, cls] = tag(featured);
       feat.innerHTML = `<div class="featured-story-img">
-          <img src="${esc(img(featured.image_url))}" alt="" />
+          <img src="${esc(img(featured.image_url))}" alt="${esc(featured.title)}" />
           <span class="featured-badge">Featured Story</span>
         </div>
         <div class="featured-story-body">

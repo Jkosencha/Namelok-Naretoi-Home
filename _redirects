@@ -1,6 +1,9 @@
 # The old Netlify address forwards to Namelok's own domain
 https://namelok-naretoi-home.netlify.app/*  https://nameloknaretoihome.org/:splat  301!
 
+# Browsers ask for /favicon.ico on their own; give them the logo
+/favicon.ico  /images/logo.png  200
+
 # The five programme pages now live as sections of the Programmes page (services.html)
 /medical-rehabilitation.html  /services.html#rehabilitation  301
 /medical-rehabilitation       /services.html#rehabilitation  301

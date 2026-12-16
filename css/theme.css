@@ -345,6 +345,8 @@ a:hover > .arrow-icon, button:hover > .arrow-icon { transform: translateX(4px); 
   border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.84rem; color: rgba(255, 255, 255, 0.55);
 }
 .footer-bottom p { margin: 0; }
+.footer-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.footer-bottom a:hover { color: var(--amber); }
 @media (max-width: 960px) {
   .footer-container { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
