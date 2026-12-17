@@ -231,6 +231,8 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+.home-program-wide { grid-column: 1 / -1; }   /* the fifth programme spans both columns */
+
 .home-program:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);

@@ -43,7 +43,8 @@
     });
   });
   // Links like services.html#rescue (from the footer, the home page or old programme pages)
-  const fromHash = () => { const id = location.hash.slice(1); if (show(id)) reveal(id); };
+  const renamed = { outreach: "awareness" };   // Outreach and Mentorship became part of Awareness
+  const fromHash = () => { const h = location.hash.slice(1), id = renamed[h] || h; if (show(id)) reveal(id); };
   window.addEventListener("hashchange", fromHash);
   if (location.hash) fromHash(); else show(panels[0].id);
 
