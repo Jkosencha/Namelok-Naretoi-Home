@@ -111,24 +111,6 @@ export const currentClass = (c: Row) => classAt(c, new Date().getFullYear())
 
 // ── What each list page stores and shows ──
 export const RESOURCES: Record<string, Resource> = {
-  stories: {
-    table: "stories", title: "Stories", singular: "story", order: "sort_order", ascending: true,
-    columns: [["title", "Title"], ["child_name", "Child"], ["category", "Category"], ["published", "Published"]],
-    fields: [
-      { name: "title", label: "Title", required: true },
-      { name: "slug", label: "Web address", required: true, help: "Lowercase words joined by dashes, e.g. from-risk-to-resilience", pattern: "[a-z0-9-]+" },
-      { name: "child_name", label: "Child's name (as shown publicly)", help: "Use a first name or a changed name to protect the child." },
-      { name: "child_id", label: "About which child (private)", type: "select", optionsFrom: "children", help: "Links the story to the child's page. Never shown on the website." },
-      { name: "age", label: "Age" },
-      { name: "category", label: "Category", type: "select", options: opt([["rescue", "Rescue"], ["disability", "Disability"], ["education", "Education"], ["community", "Community"]]) },
-      { name: "summary", label: "Short summary (for cards)", type: "textarea", rows: 3 },
-      { name: "body", label: "Full story", type: "textarea", rows: 12, help: "Leave a blank line between paragraphs." },
-      { name: "image_url", label: "Photo", type: "image" },
-      { name: "featured", label: "Feature at the top of the Stories page", type: "checkbox" },
-      { name: "published", label: "Published on the website", type: "checkbox" },
-      { name: "sort_order", label: "Order", type: "number", help: "Lower numbers appear first." },
-    ],
-  },
   gallery_photos: {
     table: "gallery_photos", title: "Gallery", singular: "photo", order: "sort_order", ascending: true,
     columns: [["image_url", "Photo"], ["caption", "Caption"], ["category", "Category"], ["published", "Published"]],

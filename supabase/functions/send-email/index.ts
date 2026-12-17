@@ -24,7 +24,7 @@ const smtp = (o: { auth: { user: string; pass: string } }) => {
 
 const ALLOWED = [/^https:\/\/namelok-naretoi-home\.netlify\.app$/, /^https:\/\/[a-z0-9-]+--namelok-naretoi-home\.netlify\.app$/,
   /^https:\/\/(www\.)?nameloknaretoi(home)?\.(org|or\.ke)$/, /^http:\/\/localhost(:\d+)?$/];
-const PHONE = "0722 537 380";
+const PHONE = "0742 789 053";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();

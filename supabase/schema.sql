@@ -397,7 +397,7 @@ insert into public.site_settings (key, value, label) values
   ('founded_year',       '1991', 'Year founded (years of service is counted from this)'),
   ('children_supported', '350',  'Children supported'),
   ('girls_rescued',      '50',   'Girls rescued'),
-  ('phone',              '0722 537 380', 'Phone number'),
+  ('phone',              '0742 789 053', 'Phone number'),
   ('email',              'nameloknaretoi@gmail.com', 'Email address'),
   ('mpesa_paybill',      '', 'M-Pesa paybill number'),
   ('mpesa_account',      '', 'M-Pesa account number'),
@@ -661,7 +661,7 @@ returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if (select count(*) from public.contact_messages where created_at > now() - interval '10 minutes') >= 30
      or (select count(*) from public.contact_messages where lower(email) = lower(new.email) and created_at > now() - interval '1 hour') >= 5 then
-    raise exception 'Too many messages right now. Please try again later or call 0722 537 380.';
+    raise exception 'Too many messages right now. Please try again later or call 0742 789 053.';
   end if;
   return new;
 end $$;
@@ -934,7 +934,7 @@ returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if (select count(*) from public.gift_notices where created_at > now() - interval '10 minutes') >= 20
      or (select count(*) from public.gift_notices where lower(email) = lower(new.email) and created_at > now() - interval '1 hour') >= 3 then
-    raise exception 'Too many gifts sent right now. Please try again later or call 0722 537 380.';
+    raise exception 'Too many gifts sent right now. Please try again later or call 0742 789 053.';
   end if;
   return new;
 end $$;

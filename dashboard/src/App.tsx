@@ -24,6 +24,7 @@ import { Overview } from "@/pages/overview"
 import { PitchDeckPage } from "@/pages/pitch"
 import { ReportForm, ReportsList, ReportView } from "@/pages/reports"
 import { ResourcePage } from "@/pages/resource-page"
+import { StoriesPage } from "@/pages/stories"
 import { SettingsPage } from "@/pages/settings"
 import { StaffMemberPage, StaffPage } from "@/pages/staff"
 import { VisitsPage } from "@/pages/visits"
@@ -35,7 +36,7 @@ type State =
   | { screen: "password"; kind: "invite" | "recovery"; user: { email: string } }
   | { screen: "app"; user: { email: string } }
 
-const RESOURCE_ROUTES = ["volunteers", "stories", "gallery_photos"]
+const RESOURCE_ROUTES = ["volunteers", "gallery_photos"]
 
 // Sign out automatically after 30 minutes without activity (children's records are sensitive)
 function useIdleSignOut(db: Backend | null, active: boolean) {
@@ -135,6 +136,7 @@ function Shell({ db, user }: { db: Backend; user: { email: string } }) {
                   <Route path="/documents" element={<DocumentsPage />} />
                   <Route path="/organisation" element={<OrganisationPage />} />
                   <Route path="/pitch" element={<PitchDeckPage />} />
+                  <Route path="/stories" element={<StoriesPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/staff" element={<StaffPage />} />
                   <Route path="/outreach_visits" element={<VisitsPage />} />

@@ -126,7 +126,7 @@
   <body class="donate-page-v2">
 
     <div id="navbar"></div>
-    <script defer src="components/navbar.js?v=12"></script>
+    <script defer src="components/navbar.js?v=13"></script>
 
     <!-- Hero -->
     <section class="page-hero page-hero-donate">
@@ -188,7 +188,7 @@
                    "being set up"; showMethods() only says that once it knows nothing is filled in. -->
               <div class="pay-fallback" id="payFallback">
                 <p><strong id="fallbackTitle">Need our M-Pesa or bank details?</strong></p>
-                <p>To give today, please call or WhatsApp <a href="tel:+254722537380"><strong data-setting="phone">0722 537 380</strong></a> and we'll share how to send your gift.</p>
+                <p>To give today, please call or WhatsApp <a href="tel:+254742789053"><strong data-setting="phone">0742 789 053</strong></a> and we'll share how to send your gift.</p>
               </div>
 
               <div class="pay-panel" id="panel-mpesa">
@@ -216,7 +216,7 @@
                   <p id="bankCurrencyLine"><strong>Account currency:</strong> <span id="bankCurrency">KES</span></p>
                   <p id="bankBranchLine"><strong>Branch:</strong> <span data-bank="branch"></span></p>
                   <p id="bankSwiftLine"><strong>SWIFT code</strong> (from abroad): <span data-bank="swift"></span></p>
-                  <p class="pay-warning">We will never change our bank details by email or WhatsApp. If you are unsure, call <a href="tel:+254722537380" data-setting="phone">0722 537 380</a> before sending.</p>
+                  <p class="pay-warning">We will never change our bank details by email or WhatsApp. If you are unsure, call <a href="tel:+254742789053" data-setting="phone">0742 789 053</a> before sending.</p>
                 </div>
               </div>
             </div>
@@ -227,7 +227,7 @@
             <div class="dn-actions">
               <a class="dn-ask" href="contact.html?reason=Donation%20Question">Ask a question<small>We're happy to help</small></a>
               <button type="button" class="dn-go dn-send pay-ready" onclick="handleDonate()" hidden>I've sent my gift</button>
-              <a class="dn-go pay-setup" href="tel:+254722537380">Call to give</a>
+              <a class="dn-go pay-setup" href="tel:+254742789053">Call to give</a>
             </div>
             <p class="donate-error" id="donateError" role="alert" hidden></p>
             <p class="dn-privacy">We only use your details to thank you and confirm your gift. <a href="privacy.html">Privacy policy</a></p>
@@ -254,7 +254,7 @@
       </div>
     </section>
     <div id="footer"></div>
-    <script defer src="components/footer.js?v=7"></script>
+    <script defer src="components/footer.js?v=8"></script>
 
     <!-- Back to top -->
     <div class="upArrowCont" id="upArrow">
@@ -363,7 +363,7 @@
         if (!name || !email) return fail('Please fill in your name and email.');
         if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Please check your email address.');
         if (!finalAmount || finalAmount < 1) return fail('Please enter a valid donation amount.');
-        if (!window.NamelokSite) return fail('We could not send this right now. Please call 0722 537 380 to let us know about your gift.');
+        if (!window.NamelokSite) return fail('We could not send this right now. Please call 0742 789 053 to let us know about your gift.');
         const button = document.querySelector('.dn-send');
         button.disabled = true;
         try {
@@ -375,7 +375,7 @@
           document.getElementById('donateFormInner').style.display = 'none';
           document.getElementById('successDonate').style.display = 'block';
         } catch (err) {
-          fail(err.shown ? err.message : 'We could not send this right now. Please call 0722 537 380 to let us know about your gift.');
+          fail(err.shown ? err.message : 'We could not send this right now. Please call 0742 789 053 to let us know about your gift.');
         }
         button.disabled = false;
       }

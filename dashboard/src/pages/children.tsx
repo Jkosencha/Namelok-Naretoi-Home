@@ -9,19 +9,16 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
 import { DialogFooter, DialogHeader } from "@/components/ui/dialog"
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SearchBox } from "@/components/bits"
 import { ErrorNote, Loading, Page } from "@/components/page"
 import { RecordDialog, SelectField } from "@/components/record-dialog"
+import { StoryDialog } from "@/components/story-dialog"
 import { Sponsorships } from "@/pages/donors"
 import { CategoryBadge } from "@/pages/overview"
 import { useDb, useTables } from "@/lib/backend"
-import { CATEGORY_COLOR, CHILD_CATEGORY, CHILD_STATUS, CLASS_STAGES, CLASS_TRACKS, COURSE_LEVEL, COURSE_STATUS, currentClass, EVENT_TYPES, isCurrent, label, MOVED_ON, REFERRAL, RESOURCES, storyCategoryFor } from "@/lib/domain"
+import { CATEGORY_COLOR, CHILD_CATEGORY, CHILD_STATUS, CLASS_STAGES, CLASS_TRACKS, COURSE_LEVEL, COURSE_STATUS, currentClass, EVENT_TYPES, isCurrent, label, MOVED_ON, REFERRAL, RESOURCES } from "@/lib/domain"
 import { age, capital, fmtDate, friendly, initials, siteImg, today, type Row } from "@/lib/format"
 
 const TL_COLOR: Record<string, string> = { medical: "var(--chart-1)", follow_up: "var(--chart-1)", school: "var(--chart-2)", case: "var(--chart-4)", other: "var(--chart-3)" }
@@ -160,9 +157,6 @@ export function ChildPage() {
     ...photos.filter((p) => urls[p.path]).map((p) => ({ src: urls[p.path], title: p.caption || "Photo", date: p.taken_on, photo: p })),
   ], [child, photos, urls])
   const open = (src: string) => setViewer(pics.findIndex((p) => p.src === src))
-  // The child's private photos, for choosing a story photo
-  const storyPhotos = useMemo(() => !child ? [] : ([[child.photo_path, "Now"], [child.arrival_photo_path, "When they came"], ...photos.map((p) => [p.path, p.caption || "Photo"])] as string[][])
-    .filter(([path]) => path && urls[path]).map(([path, title]) => ({ path, title, src: urls[path] })), [child, photos, urls])
 
   async function addPhotos(files: FileList | null) {
     if (!files?.length) return
@@ -311,7 +305,7 @@ export function ChildPage() {
       {child && <MoveOnDialog open={moving} onOpenChange={setMoving} child={child} onSaved={reload} />}
       <RecordDialog resource={RESOURCES.child_events} row={entry.row} open={entry.open} fixed={{ child_id: id }} onOpenChange={(o) => setEntry((x) => ({ ...x, open: o }))} onSaved={() => reload()} />
       <RecordDialog resource={RESOURCES.child_courses} row={course.row} open={course.open} fixed={{ child_id: id }} onOpenChange={(o) => setCourse((x) => ({ ...x, open: o }))} onSaved={() => reload()} />
-      {child && <StoryDialog open={story.open} row={story.row} child={child} photos={storyPhotos} onOpenChange={(o) => setStory((x) => ({ ...x, open: o }))} onSaved={reload} />}
+      {child && <StoryDialog open={story.open} row={story.row} child={child} onOpenChange={(o) => setStory((x) => ({ ...x, open: o }))} onSaved={reload} />}
       <RecordDialog resource={RESOURCES.child_photos} row={photoEdit.row} open={photoEdit.open} fixed={{ child_id: id }} onOpenChange={(o) => setPhotoEdit((x) => ({ ...x, open: o }))}
         onRemoved={(p) => db.removePrivate(p.path).catch(() => {})} onSaved={() => reload()} />
     </Page>
@@ -480,132 +474,5 @@ function StoryCard({ child, stories, onWrite, onChanged }: { child: Row; stories
         )}
       </CardContent>
     </Card>
-  )
-}
-
-// A web address from the title: "Running Toward School" → "running-toward-school"
-const slugify = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "story"
-
-function StoryDialog({ open, row, child, photos, onOpenChange, onSaved }: {
-  open: boolean; row: Row | null; child: Row; photos: { path: string; title: string; src: string }[]; onOpenChange: (o: boolean) => void; onSaved: () => void
-}) {
-  const db = useDb()
-  const [v, setV] = useState<Row>({})
-  const [busy, setBusy] = useState(false), [photoBusy, setPhotoBusy] = useState(false), [err, setErr] = useState(""), [confirm, setConfirm] = useState(false), [picking, setPicking] = useState(false)
-  const file = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (!open) return
-    setErr(""); setPicking(false)
-    setV(row ? { ...row } : { title: "", child_name: child.first_name, age: age(child.date_of_birth) === "" ? "" : String(age(child.date_of_birth)), category: storyCategoryFor(child.category),
-      summary: "", body: "", image_url: "", featured: false, published: false })
-  }, [open, row, child])
-  const set = (p: Row) => setV((x) => ({ ...x, ...p }))
-
-  async function choosePhoto(path: string) {
-    setPhotoBusy(true)
-    try { set({ image_url: await db.publishPrivatePhoto(path) }); setPicking(false); toast.success("Photo added to the story") }
-    catch (e) { toast.error("Could not use that photo: " + (e as Error).message) }
-    setPhotoBusy(false)
-  }
-  async function upload(f?: File) {
-    if (!f) return
-    if (f.size > 8 * 1024 * 1024) return toast.error("That photo is over 8 MB. Please choose a smaller one.")
-    setPhotoBusy(true)
-    try { set({ image_url: await db.uploadPublic(f) }) } catch (e) { toast.error("Upload failed: " + (e as Error).message) }
-    setPhotoBusy(false)
-    if (file.current) file.current.value = ""
-  }
-
-  async function save(publish?: boolean) {
-    setErr("")
-    if (!v.title?.trim()) return setErr("Give the story a title.")
-    setBusy(true)
-    try {
-      const data: Row = { title: v.title.trim(), child_name: (v.child_name || "").trim(), age: String(v.age ?? "").trim(), category: v.category, summary: (v.summary || "").trim(),
-        body: (v.body || "").trim(), image_url: v.image_url || "", featured: !!v.featured, published: publish ?? !!v.published, child_id: child.id }
-      if (row) await db.update("stories", row.id, data)
-      else {
-        // A web address no other story uses
-        const taken = new Set((await db.list("stories")).map((x) => x.slug))
-        let slug = slugify(data.title), n = 2
-        while (taken.has(slug)) slug = `${slugify(data.title)}-${n++}`
-        await db.insert("stories", { ...data, slug, sort_order: 0 })
-      }
-      toast.success(data.published ? "Saved and published on the website" : "Saved as a draft")
-      onOpenChange(false); onSaved()
-    } catch (e) { setErr("Could not save: " + friendly((e as Error).message)) }
-    setBusy(false)
-  }
-
-  return (
-    <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-          <form onSubmit={(e) => { e.preventDefault(); save() }} className="grid gap-4">
-            <DialogHeader>
-              <DialogTitle>{row ? "Edit story" : `${child.first_name}'s story`}</DialogTitle>
-              <DialogDescription>For the Stories page of the website. It stays a draft until you publish it.</DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-1.5"><Label htmlFor="st_title">Title</Label><Input id="st_title" value={v.title ?? ""} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. From Risk to Resilience" autoFocus={!row} /></div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="grid gap-1.5"><Label htmlFor="st_name">Name shown</Label><Input id="st_name" value={v.child_name ?? ""} onChange={(e) => set({ child_name: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label htmlFor="st_age">Age shown</Label><Input id="st_age" value={v.age ?? ""} onChange={(e) => set({ age: e.target.value })} /></div>
-              <div className="grid gap-1.5"><Label htmlFor="st_cat">Category</Label><SelectField id="st_cat" value={v.category ?? "rescue"} onChange={(c) => set({ category: c })}
-                options={[{ value: "rescue", label: "Rescue" }, { value: "disability", label: "Disability" }, { value: "education", label: "Education" }, { value: "community", label: "Community" }]} /></div>
-            </div>
-            <p className="-mt-2 text-xs text-muted-foreground">To protect {child.first_name}, use only a first name or a changed name, and leave out where they live and anything about their case.</p>
-
-            <div className="grid gap-1.5">
-              <Label>Photo</Label>
-              <div className="flex flex-wrap items-center gap-3">
-                {v.image_url ? <img src={siteImg(v.image_url)} alt="" className="h-20 w-28 rounded-md object-cover" /> : <span className="flex h-20 w-28 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">No photo</span>}
-                <div className="flex flex-wrap gap-2">
-                  {photos.length > 0 && <Button type="button" size="sm" variant="outline" disabled={photoBusy} onClick={() => setPicking((x) => !x)}><ImagePlusIcon /> Use a photo of {child.first_name}</Button>}
-                  <Button type="button" size="sm" variant="outline" disabled={photoBusy} onClick={() => file.current?.click()}>{photoBusy ? "Working…" : "Upload a photo"}</Button>
-                  {v.image_url && <Button type="button" size="sm" variant="ghost" onClick={() => set({ image_url: "" })}>Remove</Button>}
-                </div>
-                <input ref={file} type="file" accept="image/*" hidden onChange={(e) => upload(e.target.files?.[0])} />
-              </div>
-              {picking && (
-                <div className="grid gap-2 rounded-lg border p-3">
-                  <p className="text-xs text-muted-foreground">A copy of the photo you choose becomes public with the story. The original stays private in {child.first_name}'s record.</p>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {photos.map((ph) => (
-                      <button key={ph.path} type="button" disabled={photoBusy} onClick={() => choosePhoto(ph.path)} className="grid gap-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-ring">
-                        <img src={ph.src} alt="" className="aspect-square w-full rounded-md object-cover hover:opacity-80" /><span className="truncate text-xs">{ph.title}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="grid gap-1.5"><Label htmlFor="st_summary">Short summary</Label><Textarea id="st_summary" rows={2} value={v.summary ?? ""} onChange={(e) => set({ summary: e.target.value })} placeholder="One or two sentences for the story card" /></div>
-            <div className="grid gap-1.5"><Label htmlFor="st_body">The story</Label><Textarea id="st_body" rows={10} value={v.body ?? ""} onChange={(e) => set({ body: e.target.value })} />
-              <p className="text-xs text-muted-foreground">Leave a blank line between paragraphs.</p></div>
-            <label className="flex items-center gap-2.5 text-sm font-medium"><Checkbox checked={!!v.featured} onCheckedChange={(c) => set({ featured: c === true })} /> Feature at the top of the Stories page</label>
-            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
-            <DialogFooter className="gap-2 sm:justify-between">
-              {row ? <Button type="button" variant="ghost" className="text-destructive" onClick={() => setConfirm(true)}><Trash2Icon /> Delete</Button> : <span />}
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                {v.published ? <Button type="button" variant="outline" disabled={busy} onClick={() => save(false)}>Take off the website</Button>
-                  : <Button type="submit" variant="outline" disabled={busy}>Save draft</Button>}
-                <Button type="button" disabled={busy} onClick={() => save(true)}>{busy ? "Saving…" : v.published ? "Save" : "Publish"}</Button>
-              </div>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Delete this story?</AlertDialogTitle><AlertDialogDescription>It is removed from the website too. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={async () => {
-              try { await db.remove("stories", row!.id); toast.success("Story deleted"); setConfirm(false); onOpenChange(false); onSaved() } catch (e) { toast.error("Could not delete: " + (e as Error).message) }
-            }}>Delete</AlertDialogAction></AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
   )
 }

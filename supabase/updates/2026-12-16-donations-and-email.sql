@@ -71,7 +71,7 @@ returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if (select count(*) from public.gift_notices where created_at > now() - interval '10 minutes') >= 20
      or (select count(*) from public.gift_notices where lower(email) = lower(new.email) and created_at > now() - interval '1 hour') >= 3 then
-    raise exception 'Too many gifts sent right now. Please try again later or call 0722 537 380.';
+    raise exception 'Too many gifts sent right now. Please try again later or call 0742 789 053.';
   end if;
   return new;
 end $$;

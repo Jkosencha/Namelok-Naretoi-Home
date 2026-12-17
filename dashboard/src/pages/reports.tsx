@@ -454,7 +454,7 @@ function ReportDocument({ r, f, live }: { r: Row; f: Row; live: boolean }) {
       {r.challenges && <Section title="Challenges">{paras(r.challenges).map((p, i) => <p key={i} className="mb-2.5">{p}</p>)}</Section>}
       {r.next_steps && <Section title={r.kind === "daily" ? "Plans for tomorrow" : "Plans for the next period"}>{paras(r.next_steps).map((p, i) => <p key={i} className="mb-2.5">{p}</p>)}</Section>}
       <footer className="mt-8 border-t pt-3 text-xs text-neutral-500">
-        <p>Namelok Naretoi Home · Narok, Kenya · 0722 537 380</p>
+        <p>Namelok Naretoi Home · Narok, Kenya · 0742 789 053</p>
         <p>Figures from the Namelok dashboard, {fmtDate(f.generated_at)}.{live ? " Figures worked out just now from the latest records." : ""}</p>
       </footer>
     </article>
