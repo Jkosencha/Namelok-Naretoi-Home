@@ -22,7 +22,7 @@
     <link rel="preload" as="image" href="images/namelokBG2.jpg" fetchpriority="high" />
     <link rel="stylesheet" href="css/theme.css?v=20" />
     <link rel="stylesheet" href="css/motion/motion.css?v=5" />
-    <link rel="stylesheet" href="css/index.css?v=40" />
+    <link rel="stylesheet" href="css/index.css?v=41" />
     <style>
       /* the card overlaps the bottom of the page header */
       .page-hero-inner { padding-bottom: 190px; }
@@ -183,9 +183,11 @@
                 <div class="pay-tab" data-method="bank" onclick="selectPayment('bank', this)" hidden>Bank Transfer</div>
               </div>
 
-              <!-- Shown until payment details are set up, or if they can't be loaded -->
+              <!-- Shown until payment details are set up, or if they can't be loaded. The wording here is
+                   what shows without JavaScript (or if the details fail to load), so it must not say
+                   "being set up"; showMethods() only says that once it knows nothing is filled in. -->
               <div class="pay-fallback" id="payFallback">
-                <p><strong id="fallbackTitle">Our online giving details are being set up.</strong></p>
+                <p><strong id="fallbackTitle">Need our M-Pesa or bank details?</strong></p>
                 <p>To give today, please call or WhatsApp <a href="tel:+254722537380"><strong data-setting="phone">0722 537 380</strong></a> and we'll share how to send your gift.</p>
               </div>
 
@@ -252,7 +254,7 @@
       </div>
     </section>
     <div id="footer"></div>
-    <script defer src="components/footer.js?v=5"></script>
+    <script defer src="components/footer.js?v=6"></script>
 
     <!-- Back to top -->
     <div class="upArrowCont" id="upArrow">
