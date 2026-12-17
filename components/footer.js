@@ -56,6 +56,7 @@
       <div class="footer-bottom">
         <p>&copy; ${new Date().getFullYear()} Namelok Naretoi Home. All rights reserved.</p>
         <p><a href="${root}privacy.html">Privacy Policy</a> &middot; Entasekera, Narok, Kenya</p>
+        <p>Website by <a href="https://undanova.com" target="_blank" rel="noopener">Undanova</a></p>
       </div>
     </footer>
   `;
