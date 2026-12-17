@@ -232,7 +232,7 @@ function BudgetStatement({ b, s, funder, onExpense }: { b: Row; s: ReturnType<ty
       ) : <p className="text-sm italic text-neutral-500">No expenses paid from {b.donor_id ? funder : "general funds"} in this period yet. Record them under Expenses with “Paid from: {b.donor_id ? funder : "General funds"}”.</p>}
       {b.notes && <><h2 className="mb-2 mt-7 border-b pb-1.5 text-lg font-semibold">Notes</h2><p className="whitespace-pre-wrap">{b.notes}</p></>}
       <footer className="mt-8 border-t pt-3 text-xs text-neutral-500">
-        <p>Namelok Naretoi Home · Narok, Kenya · 0722 537 380</p>
+        <p>Namelok Naretoi Home · Narok, Kenya · 0742 789 053</p>
         <p>From the Namelok dashboard, {fmtDate(iso(new Date()))}. Receipts are kept on file and available on request.</p>
       </footer>
     </article>

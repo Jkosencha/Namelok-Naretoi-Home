@@ -178,7 +178,7 @@ export function createDemoBackend() {
       ["founded_year", "1991", "Year founded (years of service is counted from this)"],
       ["children_supported", "350", "Children supported"],
       ["girls_rescued", "50", "Girls rescued"],
-      ["phone", "0722 537 380", "Phone number"],
+      ["phone", "0742 789 053", "Phone number"],
       ["email", "nameloknaretoi@gmail.com", "Email address"],
       ["mpesa_paybill", "", "M-Pesa paybill number"],
       ["mpesa_account", "", "M-Pesa account number"],
