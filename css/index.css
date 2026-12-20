@@ -817,6 +817,30 @@
   margin: auto;
 }
 
+/* Motto and values (About) */
+.values-section { padding: 20px 20px 90px; max-width: 1140px; margin: auto; }
+.values-section .about-header { margin-bottom: 40px; }
+.values-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
+}
+.values-grid li {
+  background: var(--surface); border: 1px solid var(--card-border); border-top: 4px solid var(--amber);
+  border-radius: var(--radius-card); padding: 22px 18px; box-shadow: var(--shadow-sm);
+}
+.values-grid h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--ink); }
+.values-grid p { margin: 0; font-size: 0.93rem; line-height: 1.6; color: var(--ink-soft); }
+.values-quote {
+  margin: 44px auto 0; text-align: center; font-family: "Merriweather", Georgia, serif; font-style: italic;
+  font-size: clamp(1.3rem, 3vw, 1.8rem); color: var(--navy);
+}
+.values-quote::before, .values-quote::after { content: ""; display: inline-block; width: 40px; height: 2px; background: var(--amber); vertical-align: middle; margin: 0 16px; }
+@media (max-width: 960px) { .values-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) {
+  .values-grid { grid-template-columns: 1fr; }
+  .values-quote::before, .values-quote::after { width: 20px; margin: 0 10px; }
+}
+
 /* ANIMATIONS */
 
 @keyframes bounceDown {
@@ -2163,6 +2187,7 @@
   color: var(--ink-soft);
   margin: 0;
 }
+.tl-body p + p { margin-top: 12px; }
 
 @media (max-width: 800px) {
   .timeline {
