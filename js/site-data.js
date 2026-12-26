@@ -5,7 +5,7 @@
   const cfg = window.NAMELOK_SUPABASE || {};
   if (!cfg.url || !cfg.anonKey) return;
 
-  const root = window.location.pathname.includes("/Stories/") ? "../" : "";
+  const root = /\/stories\//i.test(window.location.pathname) ? "../" : "";
   const ARROW = '<svg class="arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const TAGS = { rescue: ["Rescue", "story-tag-rescue"], disability: ["Disability", "story-tag-health"], education: ["Education", "story-tag-rescue"], community: ["Community", "story-tag-rescue"] };
   const CATS = { home: "Life at the Home", school: "School Outreach", health: "Healthcare" };

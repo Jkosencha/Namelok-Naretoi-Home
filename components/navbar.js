@@ -1,5 +1,5 @@
 (function () {
-  const isRoot = !window.location.pathname.includes('/Stories/');
+  const isRoot = !/\/stories\//i.test(window.location.pathname);  // the older story pages live in /stories/
   const root = isRoot ? '' : '../';
 
   const navbarEl = document.getElementById("navbar");
